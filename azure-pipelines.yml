@@ -1,0 +1,69 @@
+trigger:
+  batch: true
+  branches:
+    include: [main]
+
+# 只在 main 合併後跑：PR 不觸發 Azure。合併前由開發者在本機跑 ci.ps1 -Job Full。
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  NUGET_PACKAGES: $(Pipeline.Workspace)/.nuget/packages
+  npm_config_cache: $(Pipeline.Workspace)/.npm
+
+# 只有一個 hosted agent：全部檢查及 main 專用工作共用一次 agent 配置。
+# 前端 E2E（impeccable detect、Playwright）太花時間，不在 pipeline 跑，開發者在本機用 ci.ps1 -Job Full 檢查。
+jobs:
+  - job: ci
+    displayName: 完整檢查與 main 發布
+    steps:
+      - checkout: self
+      - task: UseDotNet@2
+        displayName: 安裝 global.json 指定的 SDK
+        inputs:
+          packageType: sdk
+          useGlobalJson: true
+          workingDirectory: $(Build.SourcesDirectory)
+      - task: NodeTool@0
+        displayName: 安裝 Node.js 24
+        inputs:
+          versionSpec: 24.x
+      - task: Cache@2
+        displayName: 快取 NuGet 套件
+        inputs:
+          key: 'nuget | "$(Agent.OS)" | global.json, nuget.config, Directory.Packages.props, .config/dotnet-tools.json, **/*.csproj'
+          restoreKeys: |
+            nuget | "$(Agent.OS)"
+          path: $(NUGET_PACKAGES)
+      - task: Cache@2
+        displayName: 快取 npm 套件
+        inputs:
+          key: 'npm | "$(Agent.OS)" | web/package-lock.json'
+          restoreKeys: |
+            npm | "$(Agent.OS)"
+          path: $(npm_config_cache)
+      - pwsh: ./scripts/ci.ps1
+        displayName: .NET 建置與測試、migration 檢查、前端建置（detect 與 E2E 只在本機跑）
+      - task: PublishTestResults@2
+        displayName: 發布 .NET 測試結果
+        condition: succeededOrFailed()
+        inputs:
+          testResultsFormat: VSTest
+          testResultsFiles: TestResults/dotnet/**/*.trx
+          testRunTitle: .NET 整合測試
+          failTaskOnFailedTests: true
+          failTaskOnMissingResultsFile: true
+      # main 沿用同一個 agent 的建置結果；Docker 映像由 CD 在 VPS 建置。
+      - pwsh: ./scripts/ci.ps1 -Job Publish -PublishDirectory '$(Build.ArtifactStagingDirectory)/site-publish'
+        displayName: 沿用 Release 建置產生部署檔並驗證必要檔案
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), in(variables['Build.Reason'], 'IndividualCI', 'BatchedCI'))
+      # Release 使用既有 build artifact，名稱與目錄結構不變。
+      - task: PublishBuildArtifacts@1
+        displayName: 上傳 englishnews-site 發布檔
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), in(variables['Build.Reason'], 'IndividualCI', 'BatchedCI'))
+        inputs:
+          PathtoPublish: $(Build.ArtifactStagingDirectory)/site-publish
+          ArtifactName: englishnews-site
+          publishLocation: Container

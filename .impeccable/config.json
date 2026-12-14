@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "http://127.0.0.1:*/**"
+        ],
+        "createdAt": "2026-12-13T16:10:18.931Z",
+        "reason": "主人核可 issue #70 與設計稿 v2：沿用既有閱讀網站的 #fff9f1 米白底，DESIGN-NOTE 明確要求保留。"
+      },
+      {
+        "rule": "repeated-container-text",
+        "value": "*",
+        "files": [
+          "http://127.0.0.1:*/lessons/**"
+        ],
+        "createdAt": "2026-12-14T00:00:00.000Z",
+        "reason": "#73 練習分頁把整組題目放進同一張白卡片；重組句子 20 題的字詞方塊本來就會重複出現同一個英文字（例如 above、more），是題目內容不是重複的狀態文字。"
+      }
+    ]
+  }
+}

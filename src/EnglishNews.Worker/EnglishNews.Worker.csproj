@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 排程元件：以 BackgroundService 形式掛在 Web 主機的同一個行程內（見 docs/adr/0001） -->
+  <ItemGroup>
+    <ProjectReference Include="..\EnglishNews.Core\EnglishNews.Core.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Quartz" />
+  </ItemGroup>
+</Project>

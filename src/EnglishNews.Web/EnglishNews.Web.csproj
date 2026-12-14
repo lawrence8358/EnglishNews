@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\EnglishNews.Core\EnglishNews.Core.csproj" />
+    <ProjectReference Include="..\EnglishNews.Worker\EnglishNews.Worker.csproj" />
+  </ItemGroup>
+
+  <!-- 前端建置：build 時把 web/ 的 Vue 專案打包到 wwwroot，讓 `dotnet run` 一個指令就有前端。
+       測試與 CI 的 .NET 工作用 -p:SkipFrontendBuild=true 略過。 -->
+  <PropertyGroup>
+    <WebProjectDir>$(MSBuildThisFileDirectory)..\..\web\</WebProjectDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrontendInputs Include="$(WebProjectDir)src\**\*;$(WebProjectDir)public\**\*;$(WebProjectDir)index.html;$(WebProjectDir)package.json;$(WebProjectDir)package-lock.json;$(WebProjectDir)vite.config.ts;$(WebProjectDir)tsconfig*.json" />
+  </ItemGroup>
+  <Target Name="BuildFrontend" BeforeTargets="BeforeBuild" Condition="'$(SkipFrontendBuild)' != 'true' And Exists('$(WebProjectDir)package.json')" Inputs="@(FrontendInputs)" Outputs="$(MSBuildProjectDirectory)\wwwroot\index.html">
+    <Exec Command="npm ci" WorkingDirectory="$(WebProjectDir)" Condition="!Exists('$(WebProjectDir)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(WebProjectDir)" />
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EnglishNews.Api.Tests" />
+  </ItemGroup>
+</Project>

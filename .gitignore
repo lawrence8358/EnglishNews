@@ -1,0 +1,24 @@
+.claude/settings.local.json
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+
+# Python 樣本產生器的本機快取
+__pycache__/
+*.pyc
+
+# 前端
+node_modules/
+web/playwright-report/
+web/test-results/
+# Vite 建置產物，輸出到 ASP.NET Core 的 wwwroot，由 `npm run build` 或 `dotnet build` 產生
+src/EnglishNews.Web/wwwroot/
+
+# docker compose 預設掛載的資料夾
+/data/
+
+# Python 套件建置產物（tools/aligner 以 pip install -e 安裝時產生）
+*.egg-info/

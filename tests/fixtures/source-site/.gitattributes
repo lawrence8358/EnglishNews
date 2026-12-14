@@ -1,0 +1,5 @@
+# 自製文字樣本使用固定 LF；媒體仍保留位元組。
+*.html text eol=lf
+*.xml text eol=lf
+*.pdf -text
+*.mp3 -text

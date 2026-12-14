@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英文新聞複習站規劃</title>
+<meta name="claude:search" content="個人英文新聞複習網站的功能規劃與排版設計稿。上方是可點的畫面雛型：課程清單、課程頁（閱讀、聽力、文法、拼字、單字、討論）、錯題複習與排程管理；下方列出全部功能、分期與 .NET 10 後端架構。白底黑字配紅色重點，像報紙版面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#2c2c2c);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--red2:light-dark(#fde6ea,#3a0a14);--ok:light-dark(#0a7a3d,#5fd38f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Archivo","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo","Noto Sans TC",sans-serif;font-stretch:112%;font-weight:800;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,34px)}
+h3{font-size:18px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-top:8px solid var(--ink)}
+.lede{color:var(--mute);max-width:68ch;margin:10px 0 0}
+.nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-weight:600}
+.nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--red)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* app frame */
+.frame{margin-top:24px;border:2px solid var(--ink);background:var(--bg)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:2px solid var(--ink);background:var(--soft);font-size:13px;color:var(--mute)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.bar span{margin-left:8px;background:var(--bg);padding:2px 10px;border:1px solid var(--line);flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:620px}
+.side{border-right:2px solid var(--ink);padding:16px 0;display:flex;flex-direction:column}
+.logo{font-family:Archivo;font-stretch:112%;font-weight:800;font-size:20px;padding:0 16px 14px;line-height:1.1}
+.logo b{color:var(--red)}
+.side button{background:none;border:0;text-align:left;padding:12px 16px;min-height:44px;color:var(--ink);border-left:5px solid transparent}
+.side button.on{border-left-color:var(--red);background:var(--soft);font-weight:700}
+.side .foot{margin-top:auto;padding:12px 16px;font-size:13px;color:var(--mute)}
+.main{padding:20px clamp(14px,2.4vw,28px)}
+.view{display:none}.view.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 14px;min-height:40px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg)}
+input[type=search],input[type=text],select{font:inherit;font-size:16px;padding:9px 12px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);min-height:44px}
+.list{margin-top:16px;border-top:2px solid var(--ink)}
+.item{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+.item:hover h3{color:var(--red)}
+.date{font-family:Archivo;font-stretch:112%;font-weight:800;font-size:30px;line-height:1}
+.date small{display:block;font-size:13px;font-weight:600;color:var(--mute);font-stretch:100%;margin-top:4px}
+.item p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border:1.5px solid currentColor;border-radius:4px;white-space:nowrap}
+.tag.e{color:var(--ok)}.tag.h{color:var(--red)}
+.prog{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.meter{height:6px;background:var(--soft);margin-top:6px;width:90px;margin-left:auto}
+.meter b{display:block;height:100%;background:var(--red)}
+
+/* lesson */
+.back{background:none;border:0;color:var(--mute);padding:0;min-height:32px}
+.lhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-top:6px}
+.lv{display:flex;border:2px solid var(--ink)}
+.lv button{border:0;background:var(--bg);color:var(--ink);min-width:44px;min-height:40px;font-weight:700}
+.lv button+button{border-left:2px solid var(--ink)}
+.lv button.on{background:var(--red);color:#fff}
+.tabs{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:4px}
+.tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:12px 14px;min-height:44px;color:var(--mute);white-space:nowrap;flex:none}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--red);font-weight:700}
+.pane{display:none;padding-top:18px}.pane.on{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+.reading p{font-size:18px;line-height:1.75;margin:0 0 14px;max-width:62ch}
+.w{border-bottom:2px dotted var(--red);cursor:pointer}
+.card{border:1.5px solid var(--ink);padding:14px 16px}
+.card+.card{margin-top:12px}
+.card h3{font-size:15px;margin-bottom:6px}
+.muted{color:var(--mute);font-size:14px}
+.player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--ink);padding:10px 12px}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:16px}
+.track{height:6px;background:var(--soft);position:relative}
+.track b{position:absolute;inset:0 62% 0 0;background:var(--ink)}
+.speeds{margin-top:10px}
+.q{padding:12px 0;border-bottom:1px solid var(--line)}
+.q select,.q input{margin:0 4px;min-height:38px;padding:4px 8px;font-size:16px}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--red);font-weight:700}
+.btn{background:var(--ink);color:var(--bg);border:0;padding:10px 18px;min-height:44px;font-weight:700}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tile{border:1.5px solid var(--ink);padding:12px;text-align:left;background:var(--bg);color:var(--ink);min-height:84px}
+.tile b{display:block;font-size:16px}
+.tile span{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.wordchip{border:1.5px solid var(--ink);padding:8px 12px;background:var(--bg);color:var(--ink);min-height:40px}
+.wordchip.used{opacity:.3}
+.answer{min-height:52px;border:2px dashed var(--line);padding:8px;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.flash{border:2px solid var(--ink);min-height:200px;display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer;background:var(--soft)}
+.flash b{font-family:Archivo;font-stretch:112%;font-size:34px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:2px solid var(--ink);margin-bottom:18px}
+.stat div{padding:14px 16px}.stat div+div{border-left:2px solid var(--ink)}
+.stat b{display:block;font-family:Archivo;font-stretch:112%;font-weight:800;font-size:34px;line-height:1}
+.stat span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+.sample{font-size:13px;color:var(--mute);margin-top:12px}
+.pop{position:fixed;inset:auto 16px 16px auto;max-width:320px;background:var(--ink);color:var(--bg);padding:14px 16px;display:none;z-index:9}
+.pop.on{display:block}
+
+/* plan */
+.alt{background:var(--soft)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0;margin-top:24px;border-top:2px solid var(--ink)}
+.grp{padding:18px 20px 22px 0;border-bottom:1px solid var(--line)}
+.grp h3{font-size:22px;display:flex;gap:10px;align-items:baseline}
+.grp h3 small{font-size:13px;color:var(--red);font-stretch:100%;font-weight:700}
+.grp ul{margin:10px 0 0;padding:0;list-style:none}
+.grp li{padding:7px 0 7px 22px;position:relative;font-size:15px}
+.grp li::before{content:"";position:absolute;left:0;top:14px;width:10px;height:10px;background:var(--ph)}
+.p1{--ph:var(--red)}.p2{--ph:var(--ink)}.p3{--ph:transparent;outline:0}
+li.p3::before{border:2px solid var(--ink)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.legend span{display:flex;gap:8px;align-items:center}
+.legend i{width:12px;height:12px;display:inline-block}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:22px;border:2px solid var(--ink)}
+.phase{padding:18px}
+.phase+.phase{border-left:2px solid var(--ink)}
+.phase .n{font-family:Archivo;font-stretch:112%;font-weight:800;font-size:44px;line-height:1;color:var(--red)}
+.phase p{margin:8px 0 0;font-size:15px}
+.arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px;align-items:stretch}
+.box{border:2px solid var(--ink);padding:14px;background:var(--bg);position:relative}
+.box h3{font-size:16px}
+.box p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.box:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--red);background:var(--bg)}
+.note{border-left:5px solid var(--red);padding:10px 16px;margin-top:22px;background:var(--bg)}
+.ask{margin-top:22px}
+.ask li{margin:6px 0}
+
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:2px solid var(--ink);padding:0}
+ .side .logo,.side .foot{display:none}
+ .side button{border-left:0;border-bottom:4px solid transparent;flex:none}
+ .side button.on{border-bottom-color:var(--red)}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .arch{grid-template-columns:minmax(0,1fr)}
+ .box:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-16px;transform:translateX(-50%)}
+ .phases{grid-template-columns:minmax(0,1fr)}
+ .phase+.phase{border-left:0;border-top:2px solid var(--ink)}
+}
+@media(max-width:560px){
+ .item{grid-template-columns:64px minmax(0,1fr)}
+ .item .prog{display:none}
+ .date{font-size:24px}
+ .lhead{grid-template-columns:minmax(0,1fr)}
+ .stat b{font-size:26px}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <h1>英文新聞複習站：功能規劃與畫面設計</h1>
+  <p class="lede">每天自動抓取新課程，去掉廣告，把課文、音檔和練習題整理成一個乾淨的個人複習網站。下面是可以點的畫面雛型，雛型後面是全部功能的清單和分期。依你的指示，PRINT（PDF、列印版）不做。</p>
+  <nav class="nav"><a href="#mock">畫面雛型</a><a href="#features">功能清單</a><a href="#phases">分期</a><a href="#arch">後端架構</a><a href="#confirm">待你確認</a></nav>
+ </div>
+</header>
+
+<section class="band" id="mock" style="padding-top:0">
+ <div class="wrap">
+  <div class="frame">
+   <div class="bar"><i></i><i></i><i></i><span id="url">localhost:5000/lessons</span></div>
+   <div class="app">
+    <aside class="side" id="side">
+     <div class="logo">News<br><b>English</b> 複習</div>
+     <button data-v="lessons" class="on">課程清單</button>
+     <button data-v="lesson">課程內容</button>
+     <button data-v="review">錯題與單字卡</button>
+     <button data-v="admin">排程管理</button>
+     <div class="foot">上次同步：今天 06:00<br>新增 1 課</div>
+    </aside>
+    <main class="main">
+
+     <!-- 課程清單 -->
+     <section class="view on" id="v-lessons">
+      <div class="row" style="justify-content:space-between">
+       <h2>最新課程</h2>
+       <input type="search" id="q" placeholder="搜尋標題或單字" aria-label="搜尋課程">
+      </div>
+      <div class="row" style="margin-top:12px" id="filters">
+       <button class="chip on" data-f="all">全部</button>
+       <button class="chip" data-f="e">Easier（Level 0–3）</button>
+       <button class="chip" data-f="h">Harder（Level 4–6）</button>
+       <button class="chip" data-f="todo">還沒做完</button>
+       <button class="chip" data-f="star">已收藏</button>
+      </div>
+      <div class="list" id="list"></div>
+      <p class="sample">畫面上的課程標題與內容是示意用的範例。</p>
+     </section>
+
+     <!-- 課程頁 -->
+     <section class="view" id="v-lesson">
+      <button class="back" data-go="lessons">← 回課程清單</button>
+      <div class="lhead">
+       <div>
+        <div class="row"><span class="tag e">Easier</span><span class="muted">2026 年 12 月 10 日・約 220 字・預估 25 分鐘</span></div>
+        <h2 style="margin-top:8px">Cloudberry opens a rooftop garden</h2>
+       </div>
+       <div>
+        <div class="muted" style="margin-bottom:4px">難度</div>
+        <div class="lv" id="lv"><button>0</button><button>1</button><button>2</button><button class="on">3</button></div>
+       </div>
+      </div>
+      <div class="tabs" id="tabs">
+       <button data-p="read" class="on">閱讀</button>
+       <button data-p="listen">聽力</button>
+       <button data-p="vocab">單字</button>
+       <button data-p="grammar">文法</button>
+       <button data-p="spell">拼字與聽寫</button>
+       <button data-p="words">選詞</button>
+       <button data-p="talk">討論題</button>
+      </div>
+
+      <div class="pane on" id="p-read">
+       <div class="two">
+        <div class="reading" id="reading"></div>
+        <div>
+         <div class="card"><h3>速讀模式</h3><p class="muted" style="margin:0 0 10px">每分鐘 100、200、300 字，逐句亮起。</p>
+          <div class="row"><button class="chip">100</button><button class="chip on">200</button><button class="chip">300</button><button class="btn" style="margin-left:auto">開始</button></div></div>
+         <div class="card"><h3>點單字查意思</h3><p class="muted" style="margin:0">課文裡紅色底線的字是本課重點單字。點一下就會顯示意思，也可以加進單字卡。</p></div>
+         <div class="card"><h3>本課進度</h3><p class="muted" style="margin:0">已完成 4 / 9 種練習・正確率 82%</p><div class="meter" style="width:100%;margin-top:8px"><b style="width:44%"></b></div></div>
+        </div>
+       </div>
+      </div>
+
+      <div class="pane" id="p-listen">
+       <div class="player"><button class="play" aria-label="播放">▶</button><div><div class="track"><b></b></div><div class="muted" style="margin-top:6px">0:42 / 1:52・北美口音・中速</div></div><button class="btn ghost">逐句</button></div>
+       <div class="row speeds">
+        <span class="muted">語速</span>
+        <button class="chip">最慢</button><button class="chip">慢</button><button class="chip on">中速（北美）</button><button class="chip">中速（英國）</button><button class="chip">快</button><button class="chip">最快</button>
+       </div>
+       <div class="tiles">
+        <button class="tile"><b>聽力選擇題</b><span>先猜答案，聽完再核對（10 題）</span></button>
+        <button class="tile"><b>聽力填空</b><span>邊聽邊填 12 個空格</span></button>
+        <button class="tile"><b>逐句跟讀</b><span>一句一句重播，可 A-B 循環</span></button>
+        <button class="tile"><b>字幕開關</b><span>只聽不看，或邊聽邊看</span></button>
+       </div>
+      </div>
+
+      <div class="pane" id="p-vocab">
+       <div class="scroll"><table class="stack"><thead><tr><th>單字</th><th>本課例句</th><th>意思</th><th></th></tr></thead><tbody id="vocab"></tbody></table></div>
+       <div class="row" style="margin-top:14px"><button class="btn">單字配對練習</button><button class="btn ghost">同義字配對</button><button class="btn ghost">片語配對</button></div>
+      </div>
+
+      <div class="pane" id="p-grammar">
+       <div class="row" id="gsub"><button class="chip on">動詞時態填空</button><button class="chip">冠詞 a / an / the</button><button class="chip">介系詞</button><button class="chip">重組句子</button></div>
+       <div id="gq" style="margin-top:8px"></div>
+       <div class="row" style="margin-top:14px"><button class="btn" id="check">對答案</button><span id="score" class="muted"></span></div>
+      </div>
+
+      <div class="pane" id="p-spell">
+       <div class="row"><button class="chip on">聽寫句子（10 句）</button><button class="chip">聽音拼字（12 字）</button><button class="chip">去掉字母還原</button></div>
+       <div class="card" style="margin-top:14px">
+        <div class="row"><button class="play" aria-label="播放句子">▶</button><span class="muted">第 3 / 10 句・可重播・不用打標點</span></div>
+        <input type="text" style="width:100%;margin-top:12px" value="Mira is the keeper of the" aria-label="聽寫輸入">
+        <p style="margin:10px 0 0;font-size:18px;letter-spacing:.5px">Mira is the keeper of the <span class="bad">*******</span></p>
+        <div class="row" style="margin-top:10px"><button class="btn">檢查</button><button class="btn ghost">提示一個字母</button><button class="btn ghost">看答案</button></div>
+       </div>
+      </div>
+
+      <div class="pane" id="p-words">
+       <div class="row"><button class="chip on">二選一（20 題）</button><button class="chip">段落選詞填空</button><button class="chip">單字重組</button></div>
+       <p style="font-size:18px;line-height:2;margin-top:14px">The journal <button class="chip">calls</button> <button class="chip on">called</button> the greenhouse Cloudberry. A frog waited <button class="chip on">in</button> <button class="chip">at</button> the pond, ahead <button class="chip">from</button> <button class="chip">of</button> the brass beetle.</p>
+       <p class="sample">選好會即時標示對錯，錯的題目自動進錯題本。</p>
+      </div>
+
+      <div class="pane" id="p-talk">
+       <div class="two">
+        <div>
+         <h3>重組問句</h3>
+         <p class="muted">點下面的字，排出正確的問句。</p>
+         <div class="answer" id="ans"></div>
+         <div class="chips" id="pool"></div>
+         <div class="row" style="margin-top:12px"><button class="btn ghost" id="reset">重來</button><span id="jres"></span></div>
+        </div>
+        <div>
+         <h3>討論題（20 題）</h3>
+         <ol class="muted" style="padding-left:20px">
+          <li>Which seed would you plant if you lived on a cloud?</li>
+          <li>When should the moonflowers open?</li>
+          <li>Where should Mira put the glass ladder?</li>
+         </ol>
+         <div class="card"><h3>寫下我的回答</h3><p class="muted" style="margin:0">每題可以寫筆記，之後在複習頁一起看。</p></div>
+        </div>
+       </div>
+      </div>
+     </section>
+
+     <!-- 複習 -->
+     <section class="view" id="v-review">
+      <h2>錯題與單字卡</h2>
+      <div class="stat" style="margin-top:14px"><div><b>36</b><span>待複習錯題</span></div><div><b>128</b><span>收藏單字</span></div><div><b>12 天</b><span>連續學習</span></div></div>
+      <div class="two">
+       <div>
+        <div class="flash" id="flash" tabindex="0"><div><b id="fw">landmark</b><div class="muted" id="fm">點一下看意思</div></div></div>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" data-k="again">忘了</button><button class="btn ghost" data-k="hard">有點難</button><button class="btn" data-k="good">記得</button></div>
+        <p class="sample">用間隔重複排程：記得的字隔越久才再出現。</p>
+       </div>
+       <div>
+        <h3>錯題本</h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>題型</th><th>題目</th><th>錯幾次</th></tr></thead><tbody>
+         <tr><td>介系詞</td><td>ahead ___ the brass beetle</td><td>3</td></tr>
+         <tr><td>聽寫</td><td>Mira is the keeper of…</td><td>2</td></tr>
+         <tr><td>冠詞</td><td>___ garden was opened before sunrise</td><td>2</td></tr>
+         <tr><td>時態</td><td>Mira ___ (become) keeper last spring</td><td>1</td></tr>
+        </tbody></table></div>
+        <button class="btn" style="margin-top:12px">只練錯題</button>
+       </div>
+      </div>
+     </section>
+
+     <!-- 排程 -->
+     <section class="view" id="v-admin">
+      <h2>排程管理</h2>
+      <div class="stat" style="margin-top:14px"><div><b>06:00</b><span>每天同步時間</span></div><div><b>3,684</b><span>站上課程總數</span></div><div><b>214</b><span>已下載課程</span></div></div>
+      <div class="row" style="margin-bottom:14px">
+       <button class="btn">立即同步</button>
+       <button class="btn ghost">補抓舊課程…</button>
+       <select aria-label="同步頻率" id="freq"><option>每天一次</option><option>每 12 小時</option><option>每週一次</option></select>
+      </div>
+      <div class="scroll"><table class="stack"><thead><tr><th>時間</th><th>來源</th><th>結果</th><th>內容</th></tr></thead><tbody>
+       <tr><td>12/13 06:00</td><td>RSS</td><td class="good">成功</td><td>沒有新課程</td></tr>
+       <tr><td>12/11 06:00</td><td>RSS</td><td class="good">成功</td><td>新增 1 課：4 個難度、6 個音檔、9 種練習</td></tr>
+       <tr><td>12/08 06:00</td><td>RSS</td><td class="bad">部分失敗</td><td>聽寫第 7 句音檔逾時，下次同步重試</td></tr>
+       <tr><td>12/05 21:14</td><td>手動補抓</td><td class="good">成功</td><td>2026 年 11 月共 12 課</td></tr>
+      </tbody></table></div>
+      <p class="sample">每個請求之間間隔 2 秒，不會一次大量抓取。</p>
+     </section>
+
+    </main>
+   </div>
+  </div>
+  <p class="sample">這是可以點的雛型：左側切換頁面，課程頁切換難度和分頁，文法分頁可以填完按「對答案」，討論題分頁可以重組問句。</p>
+ </div>
+</section>
+
+<section class="band alt" id="features">
+ <div class="wrap">
+  <h2>能做的功能全部列出</h2>
+  <p class="lede">這些功能都對應到原站現有的內容，抓得到資料就做得出來。原站只把答案放在 PDF；不做 PDF 的話，主課程頁上那些沒有答案的練習（是非題、理解題等）只能顯示題目，或之後再補。</p>
+  <div class="legend"><span><i style="background:var(--red)"></i>第一版</span><span><i style="background:var(--ink)"></i>第二版</span><span><i style="border:2px solid var(--ink)"></i>之後再看</span></div>
+  <div class="feat" id="feat"></div>
+ </div>
+</section>
+
+<section class="band" id="phases">
+ <div class="wrap">
+  <h2>分三期做</h2>
+  <div class="phases">
+   <div class="phase"><div class="n">1</div><h3>先能讀能聽</h3><p>排程抓 RSS、課文 4 個難度、5 種語速音檔、單字表、課程清單與搜尋。做完就能取代原站的閱讀和聽力。</p></div>
+   <div class="phase"><div class="n">2</div><h3>練習題全部搬過來</h3><p>文法 4 種、拼字與聽寫、選詞、重組問句、聽力題。每題自動對答案，錯題自動收集。</p></div>
+   <div class="phase"><div class="n">3</div><h3>複習與補抓</h3><p>單字卡間隔重複、錯題重練、學習紀錄、補抓舊課程、討論題筆記。</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="arch">
+ <div class="wrap">
+  <h2>後端架構（.NET 10）</h2>
+  <div class="arch">
+   <div class="box"><h3>排程抓取</h3><p>Worker Service + Quartz.NET，每天讀 RSS，用 HttpClient 抓頁面和 MP3，請求之間有間隔，失敗會重試。</p></div>
+   <div class="box"><h3>解析</h3><p>AngleSharp 依區塊 id 取課文、單字和題目；解析 Hot Potatoes 的 JS 陣列拿到答案；順便去掉廣告和其他雜訊。</p></div>
+   <div class="box"><h3>儲存</h3><p>EF Core 10 + SQLite（之後可換 PostgreSQL）。音檔和圖片存在本機資料夾，原始 HTML 也留一份，方便之後重新解析。</p></div>
+   <div class="box"><h3>API 與網頁</h3><p>ASP.NET Core 10 Minimal API，前端用 Vue 3，畫面就是上面的雛型。只給本機或內網用。</p></div>
+  </div>
+  <div class="note"><b>版權：</b>原站禁止把內容轉貼到其他網站或 App，也禁止直接連 MP3。所以這個系統只給你自己用，不公開上網，音檔放在自己的主機，不連回原站。</div>
+ </div>
+</section>
+
+<section class="band" id="confirm">
+ <div class="wrap">
+  <h2>待你確認</h2>
+  <ol class="ask">
+   <li>畫面風格和版面（左側選單、課程頁用分頁切換練習）可以嗎？</li>
+   <li>分期的順序對嗎？第一版只做「能讀能聽」可以嗎？</li>
+   <li>資料庫用 SQLite 還是 PostgreSQL？前端用 Vue 3 可以嗎？</li>
+   <li>專案放在 <code>D:/Project/Git/EnglishNews</code> 可以嗎？</li>
+  </ol>
+ </div>
+</section>
+
+<div class="pop" id="pop" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const lessons=[{"d": "10", "m": "12月", "t": "Cloudberry opens a rooftop garden", "s": "A self-written story from an imaginary town.", "k": "e", "p": 44, "star": 1}, {"d": "07", "m": "12月", "t": "A clockwork fox explores a secret bakery", "s": "A self-written story from an imaginary town.", "k": "h", "p": 0, "star": 0}, {"d": "03", "m": "12月", "t": "Moonlit kites deliver warm letters", "s": "A self-written story from an imaginary town.", "k": "e", "p": 0, "star": 0}, {"d": "30", "m": "11月", "t": "Velvet Bridge hosts a lantern picnic", "s": "A self-written story from an imaginary town.", "k": "h", "p": 0, "star": 0}, {"d": "26", "m": "11月", "t": "A pocket orchard grows brass pears", "s": "A self-written story from an imaginary town.", "k": "e", "p": 0, "star": 0}];
+let filt='all';
+function renderList(){
+ const q=$('#q').value.trim().toLowerCase();
+ $('#list').innerHTML=lessons.filter(l=>(filt==='all'||l.k===filt||(filt==='todo'&&l.p<100)||(filt==='star'&&l.star))&&(!q||l.t.toLowerCase().includes(q))).map(l=>`
+ <div class="item" tabindex="0" role="button">
+  <div class="date">${esc(l.d)}<small>${esc(l.m)}</small></div>
+  <div><div class="row"><span class="tag ${l.k}">${l.k==='e'?'Easier':'Harder'}</span>${l.star?'<span class="muted">★ 已收藏</span>':''}</div><h3 style="margin-top:6px">${esc(l.t)}</h3><p>${esc(l.s)}</p></div>
+  <div class="prog">${l.p===100?'<span class="good">已完成</span>':l.p?'進行中 '+l.p+'%':'未開始'}<div class="meter"><b style="width:${l.p}%"></b></div></div>
+ </div>`).join('')||'<p class="muted" style="padding:16px 0">找不到符合的課程。</p>';
+ $$('.item').forEach(el=>{el.onclick=()=>go('lesson');el.onkeydown=e=>{if(e.key==='Enter')go('lesson')}});
+}
+$('#q').oninput=renderList;
+$$('#filters .chip').forEach(b=>b.onclick=()=>{$$('#filters .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');filt=b.dataset.f;renderList()});
+
+const urls={lessons:'/lessons',lesson:'/lessons/2026-12-10/level-3',review:'/review',admin:'/admin/sync'};
+function go(v){
+ $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ $$('#side button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+ $('#url').textContent='localhost:5000'+urls[v];
+}
+$$('#side button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+const texts={"0": ["Cloudberry is a garden above the town. Mira grows beans in small blue boxes. A beetle brings water every morning. The town messenger reads a journal. The roof is made of glass. A friendly frog sings beside the pond. The children bring their lunch in baskets.", "The wind moves the garden very slowly. Paper fish sleep under the leaves. Wooden birds sit on the fence and watch. At night the keeper puts blankets on the boxes. Everyone hopes the warm seeds will wake up soon."], "1": ["Cloudberry floats above the town on a quiet morning. Mira keeps a garden on its roof. The beetle brings a watering can to every seed box. A frog sings beside the pond. The children listen carefully.", "A rainbow shines across the glass roof. The visitors carry soup up a ladder. They share lunch with the keeper and the beetle. Before sunset, Mira covers the seed boxes with blankets. Tomorrow they will look for new leaves. The keepers of seeds top each box with a paper flag."], "2": ["Cloudberry floats above the town on a quiet morning. Mira keeps a garden on its roof. The beetle brings a watering can to every seed box. A frog sings beside the pond. Its gentle tune helps everyone work.", "A rainbow shines across the glass roof. The visitors carry soup up a ladder. They share lunch with the keeper and the beetle. Before sunset, Mira covers the seed boxes with blankets. Tomorrow they will look for new leaves. The keepers of seeds top each box with a paper flag."], "3": ["A rooftop greenhouse has been called Cloudberry by a warm town <span class=\"w\" data-w=\"journal\">journal</span>. Its roof covered a tower of oak seed boxes. The keeper is a retired balloon pilot. Mira lent every visitor a blue watering can. Her assistant was a cheerful brass beetle. The beetle whispered: \"Please water the moonflowers before breakfast.\" A visitor helped the beetle carry a heavy basket. Their helpers win a reward token whenever the last seed wakes. The garden contained a small pond for paper fish. A glass ladder was the only way to reach the pond.", "The local <span class=\"w\" data-w=\"messenger\">messenger</span> came with a pot of violet soup. The youngest musician was a frog with a brass flute. A patient dragon measured the weight of each pumpkin. The eleven keepers of seeds were oak birds on the fence. An senior gardener spoke to the birds about frost. The birds would hold a meeting under the apple tree. Their plans lead the parade around the pond. Some painted rainbows make the wet leaves sparkle at dawn. The keeper added a warm blanket to each seed box. Her next experiment will shape a new kind of rooftop <span class=\"w\" data-w=\"harvest\">harvest</span>."]};
+const mean={journal:'雜誌',messenger:'大臣',harvest:'經濟'};
+function setLv(n){
+ $('#reading').innerHTML=texts[n].map(p=>`<p>${p}</p>`).join('');
+ $$('#lv button').forEach(b=>b.classList.toggle('on',b.textContent==n));
+ $$('.w').forEach(w=>w.onclick=()=>pop(`<b>${esc(w.dataset.w)}</b><br>${esc(mean[w.dataset.w])}<br><small>已加入單字卡</small>`));
+}
+$$('#lv button').forEach(b=>b.onclick=()=>setLv(+b.textContent));
+setLv(3);
+
+let pt;
+function pop(h){const p=$('#pop');p.innerHTML=h;p.classList.add('on');clearTimeout(pt);pt=setTimeout(()=>p.classList.remove('on'),2600)}
+
+$$('#tabs button').forEach(b=>b.onclick=()=>{
+ $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ $$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+b.dataset.p));
+});
+$$('.speeds .chip,#gsub .chip,#p-spell .row:first-child .chip,#p-words .row .chip').forEach(b=>b.onclick=()=>{[...b.parentElement.children].forEach(x=>x.classList&&x.classList.remove('on'));b.classList.add('on')});
+
+const vocab=[['journal','Mira reads a town journal.','雜誌'],['messenger','The messenger carries violet soup.','大臣'],['harvest','The garden has a warm harvest.','經濟'],['sort','The birds sort the seed boxes.','排列'],['measure','A dragon estimates the weight.','估計']];
+$('#vocab').innerHTML=vocab.map(v=>`<tr><td><b>${esc(v[0])}</b></td><td>${esc(v[1])}</td><td>${esc(v[2])}</td><td><button class="chip">加入單字卡</button></td></tr>`).join('');
+
+const gq=[{pre:'The greenhouse has been',a:'called',prepare:['name','called','naming'],post:'Cloudberry.'},{pre:'The beetle',a:'carried',prepare:['carry','carried','carrying'],post:'a watering can.'},{pre:'The dragon',a:'measured',prepare:['measure','measured','estimating'],post:'the weight of a pumpkin.'},{pre:'The seeds',a:'were planted',prepare:['planted','were planted','planting'],post:'before sunrise.'}];
+$('#gq').innerHTML=gq.map((q,i)=>`<div class="q">${i+1}. ${esc(q.pre)} <select id="g${i}" aria-label="第 ${i+1} 題"><option value="">選擇</option>${q.prepare.map(o=>`<option>${esc(o)}</option>`).join('')}</select> ${esc(q.post)} <span id="r${i}"></span></div>`).join('');
+$('#check').onclick=()=>{let n=0;gq.forEach((q,i)=>{const ok=$('#g'+i).value===q.a;n+=ok;$('#r'+i).innerHTML=ok?'<span class="good">✓</span>':`<span class="bad">✗ ${esc(q.a)}</span>`});$('#score').textContent=`答對 ${n} / ${gq.length}，錯的已加入錯題本`};
+
+const target='Which seed would you plant if you lived on a cloud ?'.split(' ');
+let picked=[];
+function jumble(){
+ const pool=[...target.keys()].sort((a,b)=>(a*7+3)%target.length-(b*7+3)%target.length);
+ $('#ans').innerHTML=picked.map(i=>`<span class="wordchip">${esc(target[i])}</span>`).join('');
+ $('#pool').innerHTML=pool.map(i=>`<button class="wordchip${picked.includes(i)?' used':''}" data-i="${i}" ${picked.includes(i)?'disabled':''}>${esc(target[i])}</button>`).join('');
+ $$('#pool button').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.i);jumble()});
+ const done=picked.length===target.length;
+ $('#jres').innerHTML=done?(picked.map(i=>target[i]).join(' ')===target.join(' ')?'<span class="good">正確！</span>':'<span class="bad">順序不對，再試一次</span>'):'';
+}
+$('#reset').onclick=()=>{picked=[];jumble()};
+jumble();
+
+const cards=[['landmark','里程碑的；重大的'],['influence','影響力'],['measure','估計'],['abroad','在國外']];
+let ci=0,show=false;
+function card(){$('#fw').textContent=cards[ci][0];$('#fm').textContent=show?cards[ci][1]:'點一下看意思'}
+$('#flash').onclick=()=>{show=!show;card()};
+$('#flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show=!show;card()}};
+$$('[data-k]').forEach(b=>b.onclick=()=>{ci=(ci+1)%cards.length;show=false;card();pop({again:'明天再出現',hard:'3 天後再出現',good:'7 天後再出現'}[b.dataset.k])});
+card();
+
+const feats=[
+ ['自動抓取','排程',[['每天讀 RSS，抓新課程',1],['判斷 Easier / Harder，抓 4 個難度版本',1],['下載 MP3（5 種語速、2 種口音）和課程圖片',1],['去掉廣告、分享按鈕、宣傳區塊',1],['失敗自動重試，同步紀錄可查',1],['手動補抓指定月份的舊課程',3],['原站改版時通知我解析失敗',3]]],
+ ['閱讀','READ',[['課文 Level 0–3 或 4–6 一鍵切換',1],['速讀模式：每分鐘 100 / 200 / 300 字',1],['點重點單字看意思，加入單字卡',2],['畫重點、寫筆記',3]]],
+ ['聽力','LISTEN',[['5 種語速，北美與英國口音',1],['逐句重播、A-B 循環、字幕開關',2],['聽力選擇題、聽力填空',2],['重組 20 個問句',2]]],
+ ['單字','WORDS',[['本課單字表與例句',1],['單字、同義字、片語配對',2],['二選一（20 組）',2],['段落選詞填空',2]]],
+ ['文法','GRAMMAR',[['動詞時態填空',2],['冠詞 a / an / the',2],['介系詞',2],['重組句子',2]]],
+ ['拼字與聽寫','SPELL',[['聽寫 10 句，錯字顯示星號，可提示',2],['聽音拼字 12 個',2],['去掉字母還原單字',2]]],
+ ['複習','我的',[['課程清單：搜尋、篩選、收藏、進度',1],['自動對答案，錯題自動收集',2],['錯題本、只練錯題',3],['單字卡間隔重複',3],['連續學習天數與正確率統計',3],['討論題寫回答與筆記',3]]],
+ ['不做','PRINT',[['27 頁 PDF、2 頁迷你版、列印全部難度：依你的指示不做',0]]]
+];
+$('#feat').innerHTML=feats.map(g=>`<div class="grp"><h3>${esc(g[0])}<small>${esc(g[1])}</small></h3><ul>${g[2].map(f=>`<li class="p${f[1]||3}"${f[1]===0?' style="color:var(--mute);text-decoration:line-through"':''}>${esc(f[0])}</li>`).join('')}</ul></div>`).join('');
+
+renderList();
+}
+</script>
+</body>
+</html>

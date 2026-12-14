@@ -1,0 +1,27 @@
+# 僅供本機參考，請先把 /path/to/englishnews/data 換成自己的資料路徑。
+# repo 根目錄執行：docker compose -f docs/deploy/docker-compose.yml up -d --build
+# VPS 的正式設定由主人在 ~/docker/apps 維護，CI／CD 不使用或覆寫此範例。
+# 第一次進站會先導向 /setup 建立管理員帳號。
+services:
+  englishnews:
+    build:
+      context: ../..
+      dockerfile: docs/deploy/Dockerfile
+    image: englishnews:example
+    container_name: englishnews-example
+    restart: unless-stopped
+    ports:
+      # 對外連接埠可用環境變數或 .env 的 PORT 調整（預設 5080）；容器內固定 8080
+      - "127.0.0.1:${PORT:-5080}:8080"
+    volumes:
+      # 資料庫、MP3、圖片、PDF、原始 HTML 與登入金鑰都在這個資料夾；備份就是複製它（先停容器）。
+      # 容器以 UID 1654（app）執行；Linux 的資料路徑須讓 UID 1654 可寫入。
+      - /path/to/englishnews/data:/data
+    environment:
+      # 時區：容器 log 與排程都依此時區（排程另可在排程管理頁調整頻率）
+      TZ: Asia/Taipei
+      EnglishNews__Sync__TimeZone: Asia/Taipei
+      # 同步預設頻率（Quartz cron），資料庫尚未有排程設定時使用；預設每天 06:00
+      EnglishNews__Sync__Cron: "0 0 6 * * ?"
+      # 其他設定見 docs/development.md「設定」表，例如：
+      # EnglishNews__Fetch__RequestInterval: "00:00:02"

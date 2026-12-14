@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EnglishNews.Web\EnglishNews.Web.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <!-- 假原站用的樣本檔（目錄結構對應原站網址路徑），複製到輸出目錄供測試讀取 -->
+  <ItemGroup>
+    <Content Include="Samples\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 真實原站樣本（tests/fixtures/source-site，#26），複製到輸出目錄的 Fixtures/source-site -->
+    <Content Include="..\fixtures\source-site\**\*" LinkBase="Fixtures\source-site" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

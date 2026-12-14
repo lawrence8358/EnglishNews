@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EnglishNews.Core/EnglishNews.Core.csproj" />
+    <Project Path="src/EnglishNews.Web/EnglishNews.Web.csproj" />
+    <Project Path="src/EnglishNews.Worker/EnglishNews.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EnglishNews.Api.Tests/EnglishNews.Api.Tests.csproj" />
+  </Folder>
+</Solution>

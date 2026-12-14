@@ -1,0 +1,84 @@
+/* v2 核可設計稿：所有新元件以語意 token 為介面。 */
+:root {
+  color-scheme: light;
+  --primary: #8cb69b;
+  --primary-button: #527e64;
+  --primary-button-text: #fff;
+  --primary-ink: #2f6647;
+  --primary-light: #eaf3ed;
+  --warm-accent: #f4a896;
+  --warm-accent-light: #fdf0ec;
+  --warm-ink: #9c5e4f;
+  --cream: #fff9f1;
+  --sidebar: #fffdfa;
+  --surface: #fff;
+  --text: #5b5b5b;
+  --muted: #6f6a65;
+  --border: #ebe3d7;
+  --danger: #934c4c;
+  --danger-light: #fdeaea;
+  --blue: #87b2d3;
+  --blue-ink: #3f6a8a;
+  --blue-light: #edf4fa;
+  --font: 'Noto Sans TC Variable', 'Microsoft JhengHei', sans-serif;
+  --text-body: 1rem;
+  --text-reading: 1.125rem;
+  --text-title: 1.75rem;
+  --text-section: 1.25rem;
+  --text-caption: 0.8125rem;
+  --text-small: 0.875rem;
+  --text-stat: 1.75rem;
+  --weight-body: 400;
+  --weight-medium: 500;
+  --weight-heading: 600;
+  --weight-stat: 700;
+  --line-body: 1.6;
+  --line-reading: 1.85;
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+  --radius-pill: 9999px;
+  --shadow: 0 2px 10px rgba(140,182,155,.08), 0 1px 3px rgba(0,0,0,.03);
+  --shadow-hover: 0 6px 16px #8cb69b24;
+  --shadow-popup: 0 12px 36px #4e42332e;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --sidebar-width: 240px;
+  /* 過渡期保留既有頁面的名稱，#71–#74 可逐頁改用上方語意 token。 */
+  --bg: var(--cream);
+  --ink: var(--text);
+  --mute: var(--muted);
+  --line: var(--border);
+  --soft: var(--primary-light);
+  --red: var(--primary-ink);
+  --ok: var(--primary-ink);
+  --highlight: var(--warm-accent-light);
+}
+:root[data-theme=dark] { color-scheme: dark; }
+:root[data-theme=light] { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) { color-scheme: dark; }
+}
+/* light-dark 會隨手動偏好或系統即時更新，不需要重新整理。 */
+:root {
+  --primary-button: light-dark(#527e64, #8cb69b);
+  --primary-button-text: light-dark(#fff, #1d2a22);
+  --primary-ink: light-dark(#2f6647, #a9d1b6);
+  --primary-light: light-dark(#eaf3ed, #2b3a31);
+  --warm-accent-light: light-dark(#fdf0ec, #46302a);
+  --warm-ink: light-dark(#9c5e4f, #f5bfb1);
+  --cream: light-dark(#fff9f1, #1f1c19);
+  --sidebar: light-dark(#fffdfa, #24211d);
+  --surface: light-dark(#fff, #2a2622);
+  --text: light-dark(#5b5b5b, #ddd5ca);
+  --muted: light-dark(#6f6a65, #bcb2a6);
+  --border: light-dark(#ebe3d7, #3d3630);
+  --danger: light-dark(#934c4c, #f0b3b3);
+  --danger-light: light-dark(#fdeaea, #472c2c);
+  --blue-ink: light-dark(#3f6a8a, #b4d4eb);
+  --blue-light: light-dark(#edf4fa, #293843);
+  --shadow: 0 2px 10px light-dark(rgba(140,182,155,.08), rgba(0,0,0,.18)), 0 1px 3px rgba(0,0,0,.03);
+  --shadow-hover: 0 6px 16px light-dark(#8cb69b24, #0005);
+  --shadow-popup: 0 12px 36px light-dark(#4e42332e, #0007);
+}

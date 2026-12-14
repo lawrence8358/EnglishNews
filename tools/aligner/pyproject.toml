@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "englishnews-aligner"
+version = "0.1.0"
+description = "EnglishNews 逐句時間軸對齊工具：faster-whisper 轉錄＋wav2vec2 forced alignment"
+requires-python = ">=3.11"
+# 序列對齊、API 與排程本身只用標準函式庫；跑模型的套件放在 models。
+dependencies = []
+
+[project.optional-dependencies]
+# torch 請先依顯示卡從 PyTorch 官方索引安裝（設定腳本會處理），這裡不指定版本來源。
+models = [
+    "faster-whisper>=1.1",
+    # faster-whisper 1.2 用到的 av.open 參數在 av 17 以後被拿掉
+    "av>=12,<17",
+    "transformers>=4.40",
+    "numpy>=1.26",
+    "torch>=2.4",
+]
+test = ["pytest>=8"]
+
+[project.scripts]
+englishnews-aligner = "englishnews_aligner.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["models: 需要下載與執行語音模型（只在 Aligner 可選 Job 跑）"]

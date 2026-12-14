@@ -1,0 +1,19 @@
+# 發布檔式部署參考範例；VPS 正式檔案由主人在 ~/docker/apps 維護，CD 不覆寫。
+# build context 為發布檔父目錄；下列路徑為範例值，需依 VPS 設定調整。
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+
+ENV TZ=Asia/Taipei \
+    ASPNETCORE_HTTP_PORTS=5000 \
+    EnglishNews__DataRoot=/data
+
+RUN mkdir -p /data && chown app:app /data
+COPY --chown=app:app ./Backend_EnglishNews/englishnews-site/ ./
+EXPOSE 5000
+USER app
+
+# runtime 映像沒有 curl／wget，使用 bash 的 TCP 連線檢查 API。
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5000 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+
+ENTRYPOINT ["dotnet", "EnglishNews.Web.dll"]

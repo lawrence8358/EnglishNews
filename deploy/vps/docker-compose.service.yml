@@ -1,0 +1,32 @@
+# 發布檔式部署參考範例，路徑與網域需依 VPS 實際設定調整。
+# VPS 正式 compose 由主人在 ~/docker/apps 維護，CD 不複製或覆寫。
+# webnet 沿用 範例現有的網路宣告，nginx-proxy 與此服務須在同一網路。
+services:
+  backend-englishnews:
+    build:
+      context: ./Publish
+      dockerfile: DockerFile_EnglishNews
+    restart: unless-stopped
+    mem_limit: 512m
+    expose:
+      - "5000"
+    environment:
+      TZ: Asia/Taipei
+      VIRTUAL_HOST: example.com
+      LETSENCRYPT_HOST: example.com
+      VIRTUAL_PORT: "5000"
+      ASPNETCORE_HTTP_PORTS: "5000"
+      ASPNETCORE_ENVIRONMENT: Production
+      EnglishNews__DataRoot: /data
+      EnglishNews__Sync__TimeZone: Asia/Taipei
+    volumes:
+      # 包含 database/、media/、keys/（DataProtection 金鑰），更新映像不刪除資料。
+      - ./MyData/EnglishNews:/data
+    networks:
+      - webnet
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5000 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
