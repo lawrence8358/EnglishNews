@@ -63,6 +63,8 @@ input[type=search],input[type=text],select{font:inherit;font-size:16px;padding:9
 .lv button{border:0;background:var(--bg);color:var(--ink);min-width:44px;min-height:40px;font-weight:700}
 .lv button+button{border-left:2px solid var(--ink)}
 .lv button.on{background:var(--red);color:#fff}
+.lvrow{display:flex;gap:10px}
+.notesheet{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700}
 .tabs{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:4px}
 .tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:12px 14px;min-height:44px;color:var(--mute);white-space:nowrap;flex:none}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--red);font-weight:700}
@@ -162,7 +164,7 @@ li.p3::before{border:2px solid var(--ink)}
 <header class="band top">
  <div class="wrap">
   <h1>英文新聞複習站：功能規劃與畫面設計</h1>
-  <p class="lede">每天自動抓取新課程，去掉廣告，把課文、音檔和練習題整理成一個乾淨的個人複習網站。下面是可以點的畫面雛型，雛型後面是全部功能的清單和分期。依你的指示，PRINT（PDF、列印版）不做。</p>
+  <p class="lede">每天自動抓取新課程，去掉廣告，把課文、音檔和練習題整理成一個乾淨的個人複習網站。下面是可以點的畫面雛型，雛型後面是全部功能的清單和分期。不提供原站 PDF，只提供自製的課文筆記單。</p>
   <nav class="nav"><a href="#mock">畫面雛型</a><a href="#features">功能清單</a><a href="#phases">分期</a><a href="#arch">後端架構</a><a href="#confirm">待你確認</a></nav>
  </div>
 </header>
@@ -209,7 +211,7 @@ li.p3::before{border:2px solid var(--ink)}
        </div>
        <div>
         <div class="muted" style="margin-bottom:4px">難度</div>
-        <div class="lv" id="lv"><button>0</button><button>1</button><button>2</button><button class="on">3</button></div>
+        <div class="lvrow"><div class="lv" id="lv"><button>0</button><button>1</button><button>2</button><button class="on">3</button></div><button class="notesheet" id="notesheet" aria-label="下載難度 3 的課文筆記單（PDF）"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>PDF</button></div>
        </div>
       </div>
       <div class="tabs" id="tabs">
@@ -426,6 +428,8 @@ const mean={journal:'雜誌',messenger:'大臣',harvest:'經濟'};
 function setLv(n){
  $('#reading').innerHTML=texts[n].map(p=>`<p>${p}</p>`).join('');
  $$('#lv button').forEach(b=>b.classList.toggle('on',b.textContent==n));
+ $('#notesheet').setAttribute('aria-label',`下載難度 ${n} 的課文筆記單（PDF）`);
+ $('#notesheet').onclick=()=>pop(`下載難度 ${n} 的課文筆記單`);
  $$('.w').forEach(w=>w.onclick=()=>pop(`<b>${esc(w.dataset.w)}</b><br>${esc(mean[w.dataset.w])}<br><small>已加入單字卡</small>`));
 }
 $$('#lv button').forEach(b=>b.onclick=()=>setLv(+b.textContent));
@@ -437,6 +441,7 @@ function pop(h){const p=$('#pop');p.innerHTML=h;p.classList.add('on');clearTimeo
 $$('#tabs button').forEach(b=>b.onclick=()=>{
  $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  $$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+b.dataset.p));
+ $('#notesheet').style.visibility=['read','listen'].includes(b.dataset.p)?'':'hidden';
 });
 $$('.speeds .chip,#gsub .chip,#p-spell .row:first-child .chip,#p-words .row .chip').forEach(b=>b.onclick=()=>{[...b.parentElement.children].forEach(x=>x.classList&&x.classList.remove('on'));b.classList.add('on')});
 
@@ -470,13 +475,13 @@ card();
 
 const feats=[
  ['自動抓取','排程',[['每天讀 RSS，抓新課程',1],['判斷 Easier / Harder，抓 4 個難度版本',1],['下載 MP3（5 種語速、2 種口音）和課程圖片',1],['去掉廣告、分享按鈕、宣傳區塊',1],['失敗自動重試，同步紀錄可查',1],['手動補抓指定月份的舊課程',3],['原站改版時通知我解析失敗',3]]],
- ['閱讀','READ',[['課文 Level 0–3 或 4–6 一鍵切換',1],['速讀模式：每分鐘 100 / 200 / 300 字',1],['點重點單字看意思，加入單字卡',2],['畫重點、寫筆記',3]]],
+ ['閱讀','READ',[['課文 Level 0–3 或 4–6 一鍵切換',1],['速讀模式：每分鐘 100 / 200 / 300 字',1],['下載課文筆記單（自製 PDF，含手寫筆記區）',3],['點重點單字看意思，加入單字卡',2],['畫重點、寫筆記',3]]],
  ['聽力','LISTEN',[['5 種語速，北美與英國口音',1],['逐句重播、A-B 循環、字幕開關',2],['聽力選擇題、聽力填空',2],['重組 20 個問句',2]]],
  ['單字','WORDS',[['本課單字表與例句',1],['單字、同義字、片語配對',2],['二選一（20 組）',2],['段落選詞填空',2]]],
  ['文法','GRAMMAR',[['動詞時態填空',2],['冠詞 a / an / the',2],['介系詞',2],['重組句子',2]]],
  ['拼字與聽寫','SPELL',[['聽寫 10 句，錯字顯示星號，可提示',2],['聽音拼字 12 個',2],['去掉字母還原單字',2]]],
  ['複習','我的',[['課程清單：搜尋、篩選、收藏、進度',1],['自動對答案，錯題自動收集',2],['錯題本、只練錯題',3],['單字卡間隔重複',3],['連續學習天數與正確率統計',3],['討論題寫回答與筆記',3]]],
- ['不做','PRINT',[['27 頁 PDF、2 頁迷你版、列印全部難度：依你的指示不做',0]]]
+ ['不做','PRINT',[['原站的 27 頁 PDF、2 頁迷你版、列印全部難度：不提供，只提供自製的課文筆記單',0]]]
 ];
 $('#feat').innerHTML=feats.map(g=>`<div class="grp"><h3>${esc(g[0])}<small>${esc(g[1])}</small></h3><ul>${g[2].map(f=>`<li class="p${f[1]||3}"${f[1]===0?' style="color:var(--mute);text-decoration:line-through"':''}>${esc(f[0])}</li>`).join('')}</ul></div>`).join('');
 

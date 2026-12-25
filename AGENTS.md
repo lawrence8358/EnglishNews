@@ -7,7 +7,7 @@
 - 所有前端工作都要通過 impeccable 的 detect 與 critique。
 - **合併前必須在本機跑 `pwsh -NoProfile -File ./scripts/ci.ps1 -Job Full`（含 impeccable detect 與 Playwright E2E）並全部通過**。Azure pipeline 只在 main 合併後跑（`pr: none`）：.NET 測試與前端建置，加發布 `englishnews-site`；PR 不等 Azure 檢查，功能在本機驗證完就合併。細節見 [開發與部署說明](docs/development.md)。
 - 部署：前後端同一個站台（ASP.NET Core 提供 Vue 建置後的靜態檔與 API，同一個 origin），以 Docker 打包。
-- 規格在 GitHub issue #1，子 issue 依 `phase:*` 與 `difficulty:*` label 分期與分難度。
+- 規格與工作項目放在 GitHub Issues：每項功能一張規格 issue（例如 #1 是課文筆記單的規格，不是整個專案的原始規格），子 issue 依 `phase:*` 與 `difficulty:*` label 分期與分難度。
 - 版權：原站禁止轉載與直接連 MP3；MP3 與圖片必須存本機，不得外連原站資源。
 
 ## Agent skills

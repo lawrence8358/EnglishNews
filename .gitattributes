@@ -4,5 +4,6 @@
 *.ps1 text eol=crlf
 *.mp3 binary
 *.pdf binary
+*.otf binary
 *.png binary
 *.jpg binary

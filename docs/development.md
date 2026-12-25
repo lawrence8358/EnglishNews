@@ -6,7 +6,7 @@
 
 - 後端：.NET 10（ASP.NET Core Minimal API、排程元件、EF Core 10 + SQLite）
 - 前端：Vue 3 + Vite + TypeScript，風格以 [impeccable](../.claude/skills/impeccable) 固定（見 [`PRODUCT.md`](../PRODUCT.md)）
-- 規格與工作項目：GitHub issue [#1](https://github.com/your-account/EnglishNews/issues/1)；畫面雛型：`docs/prototype/index.html`
+- 規格與工作項目：[GitHub Issues](https://github.com/your-account/EnglishNews/issues)；畫面雛型：`docs/prototype/index.html`
 
 ## 專案結構
 
@@ -219,9 +219,23 @@ dotnet run --project src/EnglishNews.Web -- reset-admin-password "新的密碼"
 | `GET /api/lessons` | 課程清單（新到舊） |
 | `GET /api/lessons/{id}` | 課程頁標頭與難度：`levels`（Easier `[0,1,2,3]`、Harder `[4,5,6]`）、`defaultLevel`、`contentStatus`（`Ready`／`Pending`／`Failed`）、`contentError` |
 | `GET /api/lessons/{id}/levels/{level}` | 某個難度的課文：段落、每段的句子、每句標出的本課單字（`marks`，見下方「點單字看意思」）、字數。這一課沒有的難度回 `404`；課文還沒有或解析失敗回 `409`（`code` 為 `content_pending`／`content_failed`） |
+| `GET /api/lessons/{id}/levels/{level}/note-sheet` | 這個難度的課文筆記單（PDF 附件），見「[課文筆記單](#課文筆記單)」。錯誤與上一列相同 |
 | `POST /api/lessons/{id}/reparse` | 用保存的原始 HTML 重新解析課文（不連原站），回傳更新後的課程；只限管理員 |
 
 前端課程頁的網址是 `/lessons/{id}/level-{n}`；`/lessons/{id}` 會換成該課的預設難度（Level 3 或 6）。
+
+### 課文筆記單
+
+「閱讀與聽力」分頁的難度切換右方有「PDF」按鈕，下載目前難度的課文筆記單（用語見 [`GLOSSARY.md`](../GLOSSARY.md)，決定與取捨見 [ADR-0008](adr/0008-後端產生課文筆記單.md)）。不提供原站的 PDF。
+
+- 端點：`GET /api/lessons/{id}/levels/{level}/note-sheet`，成員或管理員可用。回傳 `application/pdf` 附件，檔名 `{yyyy-MM-dd}-{slug}-level-{難度}.pdf`，`Cache-Control: no-store`。每次即時產生，不存檔，也不記錄學習活動。
+- 前端以 fetch 取得 PDF 再存檔（`web/src/noteSheetDownload.ts`），檔名取自 `Content-Disposition`。產生期間按鈕顯示「產生中」且不能重複按，難度以按下當時為準；失敗時在按鈕下方顯示訊息；401 導向成員選擇；換課或離開課程頁就取消。
+- 其他分頁只隱藏按鈕並保留它的寬度，難度切換才不會移位。
+- 課文與單字標示由 `LessonLevelReader`（`src/EnglishNews.Web/Api/`）讀取，和課文端點共用，所以內容與錯誤代碼一致。
+- 排版在 `LessonNoteSheet`（`src/EnglishNews.Core/NoteSheets/`），使用 QuestPDF（Community 授權，限個人使用；改由公司或組織使用要重新確認資格）。
+- 版面：A4 直式、黑白與灰階。第一頁頁首是難度、課程日期、字數與「姓名」「日期」手寫欄；每頁頁尾是課名、難度與頁碼。課文 12.5pt、行距 1.75 倍，本課單字加點線底線；課文超過一頁時自然換頁，不縮小字級。
+- 手寫筆記區（橫線間距 9mm）接在課文之後：課文結束後該頁還有三分之一頁（99mm）以上就填滿剩餘空間，不足時移到新的一頁並占滿整頁。
+- 字型 Noto Sans TC 與 OFL 授權文字隨程式輸出到 `fonts/`，不使用系統字型，容器不必安裝字型。更換字型時要一併更新授權文字與 ADR-0008 的來源表。
 
 ### 點單字看意思、加入單字卡
 
@@ -315,7 +329,7 @@ dotnet run --project src/EnglishNews.Web -- reset-admin-password "新的密碼"
 
 ### 主課程頁的練習與 PDF 答案（#14）
 
-主課程頁上的練習答案不在頁面上：原站只放在 `slug.pdf` 約第 27 頁的 ANSWERS。同步時下載 PDF 存到 `{MediaPath}/source/`（**只用來解析答案，API 與前端都沒有下載或列印 PDF 的入口**），由 `Parsing/MainPageExerciseParser.cs` 依固定區塊 id 解析題目，再和答案對應：
+主課程頁上的練習答案不在頁面上：原站只放在 `slug.pdf` 約第 27 頁的 ANSWERS。同步時下載 PDF 存到 `{MediaPath}/source/`（**只用來解析答案，不提供原站 PDF 的下載入口**；可下載的只有自製的[課文筆記單](#課文筆記單)），由 `Parsing/MainPageExerciseParser.cs` 依固定區塊 id 解析題目，再和答案對應：
 
 | 練習（`kind`） | 主課程頁區塊 | 答案來源 | 分頁 |
 | --- | --- | --- | --- |
@@ -480,7 +494,7 @@ main 設定 `trigger.batch: true`：建置期間的新提交會合併成下一�
 
 1. **.NET**：依 `global.json` 安裝 SDK、Release 建置、檢查 migration、跑全部 .NET 測試。
 2. **前端**：安裝 Node.js 24、`npm ci`、型別檢查與建置（發布檔需要建好的前端）。**impeccable detect 與 Playwright E2E 不在 pipeline 跑**（太花時間），由開發者在本機以 `-Job Full` 或 `-Job E2E` 執行。
-3. **發布步驟**：main 的 IndividualCI／BatchedCI 全部檢查成功後，執行 `ci.ps1 -Job Publish`，以 `dotnet publish --no-build --no-restore` 沿用已完成的 Release 建置與前端，確認含 `EnglishNews.Web.dll` 與 `wwwroot/index.html`，再以既有 `PublishBuildArtifacts@1` 上傳 `englishnews-site`。artifact 名稱、類型與根目錄結構不變，Release 設定不需調整。CI 不建 Docker 映像，CD 只複製發布檔並使用 VPS 上由主人維護的 compose 啟動容器。部署步驟見 [VPS 部署說明](../deploy/vps/README.md)。
+3. **發布步驟**：main 的 IndividualCI／BatchedCI 全部檢查成功後，執行 `ci.ps1 -Job Publish`，以 `dotnet publish --no-build --no-restore` 沿用已完成的 Release 建置與前端，只保留 Linux x64 與 ARM64 的原生程式庫（見 ADR-0008），確認含 `EnglishNews.Web.dll`、`wwwroot/index.html` 與這兩種平台的程式庫，再以既有 `PublishBuildArtifacts@1` 上傳 `englishnews-site`。artifact 名稱、類型與根目錄結構不變，Release 設定不需調整。CI 不建 Docker 映像，CD 只複製發布檔並使用 VPS 上由主人維護的 compose 啟動容器。部署步驟見 [VPS 部署說明](../deploy/vps/README.md)。
 
 本機可在一鍵檢查成功後執行 `pwsh -NoProfile -File ./scripts/ci.ps1 -Job Publish`，驗證部署檔；預設目錄為 `TestResults/site-publish/`，可用 `-PublishDirectory <目錄>` 指定。單獨發布不重新建置，需先完成前述 Release 與前端建置。
 

@@ -13,6 +13,7 @@ import PracticePanel, { type PracticeKind } from '../components/PracticePanel.vu
 import FilterPill from '../components/FilterPill.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import AppIcon from '../components/AppIcon.vue'
+import { useNoteSheetDownload } from '../noteSheetDownload'
 import { useReadingProgress } from '../readingProgress'
 import {
   ApiError,
@@ -92,6 +93,15 @@ const dateText = computed(() => {
   const [y, m, d] = lesson.value.date.split('-').map(Number)
   return `${y} 年 ${m} 月 ${d} 日`
 })
+
+// ── 課文筆記單下載 ───────────────────────────────────────
+const {
+  generating: noteSheetGenerating,
+  label: noteSheetLabel,
+  failed: noteSheetFailed,
+  announcement: noteSheetAnnouncement,
+  download: downloadNoteSheet,
+} = useNoteSheetDownload(lessonId, level)
 
 // ── 分頁：閱讀與聽力／單字／練習／討論與筆記 ─────────────────
 // 分頁記在網址（?tab=vocabulary、?tab=practice&kind=spelling），重新整理或分享連結都回到同一處；閱讀與聽力是預設，不加參數。
@@ -501,19 +511,38 @@ onBeforeUnmount(() => {
           </p>
           <h1>{{ lesson.title }}</h1>
         </div>
-        <nav v-if="lesson.contentStatus === 'Ready'" class="levels" aria-labelledby="levels-label">
-          <span id="levels-label" class="levels-label">難度</span>
-          <div class="level-switch">
-            <RouterLink
-              v-for="n in lesson.levels"
-              :key="n"
-              :to="{ name: 'lesson-level', params: { id: lesson.id, level: n }, query: route.query }"
-              :aria-current="n === level ? 'page' : undefined"
-              :aria-label="`難度 ${n}`"
-              replace
-            >{{ n }}</RouterLink>
-          </div>
-        </nav>
+        <div v-if="lesson.contentStatus === 'Ready'" class="level-tools">
+          <nav class="levels" aria-labelledby="levels-label">
+            <span id="levels-label" class="levels-label">難度</span>
+            <div class="level-switch">
+              <RouterLink
+                v-for="n in lesson.levels"
+                :key="n"
+                :to="{ name: 'lesson-level', params: { id: lesson.id, level: n }, query: route.query }"
+                :aria-current="n === level ? 'page' : undefined"
+                :aria-label="`難度 ${n}`"
+                replace
+              >{{ n }}</RouterLink>
+            </div>
+          </nav>
+          <!-- 其他分頁只隱藏、不移除，保留寬度讓難度切換不移位；visibility: hidden 不能聚焦也不會被讀出。
+               產生中用 aria-disabled 而不是 disabled，鍵盤焦點才不會遺失。 -->
+          <button
+            v-if="level !== null"
+            type="button"
+            class="note-sheet"
+            :class="{ 'is-hidden': activeTab !== 'reading' }"
+            :aria-label="noteSheetLabel"
+            :title="noteSheetLabel"
+            :aria-disabled="noteSheetGenerating || undefined"
+            @click="downloadNoteSheet"
+          >
+            <span class="note-sheet-face" :class="{ 'is-hidden': noteSheetGenerating }"><AppIcon name="download" :size="18" />PDF</span>
+            <span class="note-sheet-face" :class="{ 'is-hidden': !noteSheetGenerating }">產生中</span>
+          </button>
+        </div>
+        <p v-if="noteSheetFailed && activeTab === 'reading'" class="note-sheet-error" role="alert">PDF 產生失敗，請再試一次</p>
+        <span class="visually-hidden" role="status">{{ noteSheetAnnouncement }}</span>
       </header>
 
       <div class="tabs" role="tablist" aria-label="課程內容">
@@ -701,7 +730,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 標頭：標籤、日期、字數、標題；右側是難度切換 */
+/* 標頭：標籤、日期、字數、標題；右側是難度切換與課文筆記單下載 */
 .lesson-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -732,6 +761,13 @@ onBeforeUnmount(() => {
   font-size: var(--text-title);
   line-height: 1.3;
   text-wrap: balance;
+}
+
+/* 難度切換與課文筆記單下載同一列、等高；只有文字放大到放不下時才換行 */
+.level-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .levels {
@@ -781,6 +817,67 @@ onBeforeUnmount(() => {
 }
 
 .level-switch a:focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 2px;
+}
+
+.note-sheet {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--primary-ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+/* 「PDF」與「產生中」疊在同一格，按鈕寬度固定，狀態改變時不會推動難度切換 */
+.note-sheet-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note-sheet.is-hidden,
+.note-sheet-face.is-hidden {
+  visibility: hidden;
+}
+
+.note-sheet[aria-disabled='true'] {
+  background: var(--primary-light);
+  color: var(--muted);
+  cursor: progress;
+}
+
+/* 獨立一列放在難度切換下方，出現時不會推動上面的難度切換 */
+.note-sheet-error {
+  grid-column: 1 / -1;
+  justify-self: end;
+  color: var(--danger);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .note-sheet:not([aria-disabled='true']):hover {
+    border-color: var(--primary);
+  }
+}
+
+.note-sheet:active {
+  background: var(--primary-light);
+}
+
+.note-sheet:focus-visible {
   outline: 2px solid var(--primary-ink);
   outline-offset: 2px;
 }
@@ -1154,6 +1251,10 @@ onBeforeUnmount(() => {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .note-sheet-error {
+    justify-self: start;
+  }
+
   .read-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -1212,10 +1313,31 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 最窄的手機：「難度」只留給螢幕閱讀器，讓難度鍵維持 44px 且與 PDF 同列 */
+@media (max-width: 379px) {
+  .level-tools {
+    gap: 6px;
+  }
+
+  .levels-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .note-sheet {
+    padding: 0 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sentence,
   .tabs button,
-  .level-switch a {
+  .level-switch a,
+  .note-sheet {
     transition: none;
   }
 }

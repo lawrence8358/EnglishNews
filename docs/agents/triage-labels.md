@@ -14,5 +14,5 @@
 
 ## 其他 label
 
-- `phase:1`、`phase:2`、`phase:3`：所屬分期（見規格 #1）。
+- `phase:1`、`phase:2`、`phase:3`：所屬分期（見 `PRODUCT.md` 的「分期」）。
 - `difficulty:low`、`difficulty:medium`、`difficulty:high`：任務難易度，主人依此派合乎成本的代理。每張子 issue 內文的「難易度」段落寫一句判斷理由；新開子 issue 時也要加上。

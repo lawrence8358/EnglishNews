@@ -1,7 +1,7 @@
 using EnglishNews.Core.Data;
 using EnglishNews.Core.Exercises;
 using EnglishNews.Core.Lessons;
-using EnglishNews.Core.Parsing;
+using EnglishNews.Core.NoteSheets;
 using Microsoft.EntityFrameworkCore;
 
 namespace EnglishNews.Web.Api;
@@ -73,32 +73,24 @@ public static class LessonEndpoints
 
         // GET /levels/{level}：某個難度的課文。不屬於這一課的難度（例如 Easier 課的 Level 4）回 404；
         // 課文還沒有或解析失敗時回 409，原因在課程的 contentError。
-        lesson.MapGet("/levels/{level:int}", async (EnglishNewsDbContext db, int id, int level, CancellationToken ct) =>
-        {
-            var found = await db.Lessons.AsNoTracking().Include(l => l.Levels).Include(l => l.Vocabulary).AsSplitQuery().SingleOrDefaultAsync(l => l.Id == id, ct);
-            if (found is null) return NotFound();
-            if (!LessonUrlScheme.LevelsOf(found.Difficulty).Contains(level))
-            {
-                return Results.NotFound(new ApiError("level_not_found", $"這一課是 {found.Difficulty} 課，沒有 Level {level}"));
-            }
-            if (found.ContentStatus != LessonContentStatus.Ready || found.Levels.SingleOrDefault(l => l.Level == level) is not { } text)
-            {
-                return Results.Conflict(found.ContentStatus == LessonContentStatus.Failed
-                    ? new ApiError("content_failed", found.ContentError ?? "內容解析失敗")
-                    : new ApiError("content_pending", "這一課的課文還沒有下載"));
-            }
-            // 本課單字（含詞形變化）在課文中標出來；規則見 VocabularyMatcher。單字表沒有資料時不標示。
-            var matcher = new VocabularyMatcher(found.Vocabulary.OrderBy(w => w.Position).Select(w => w.Word));
-            return Results.Ok(new LessonLevelResponse(
+        lesson.MapGet("/levels/{level:int}", (EnglishNewsDbContext db, int id, int level, CancellationToken ct) =>
+            LessonLevelReader.ReadAsync(db, id, level, text => Results.Ok(new LessonLevelResponse(
                 text.Level,
                 text.WordCount,
-                [.. text.Paragraphs.Select(p =>
-                {
-                    var sentences = ReadingText.SplitSentences(p);
-                    return new LessonParagraphResponse(
-                        sentences,
-                        [.. sentences.Select(s => (IReadOnlyList<VocabularyMarkResponse>)[.. matcher.Find(s).Select(m => new VocabularyMarkResponse(m.Start, m.End, m.Word))])]);
-                })]));
+                [.. text.Paragraphs.Select(p => new LessonParagraphResponse(
+                    [.. p.Select(s => s.Text)],
+                    [.. p.Select(s => (IReadOnlyList<VocabularyMarkResponse>)[.. s.Marks.Select(m => new VocabularyMarkResponse(m.Start, m.End, m.Word))])]))])), ct));
+
+        // GET /levels/{level}/note-sheet：這個難度的課文筆記單（PDF 附件）。錯誤與上面的課文端點相同；
+        // 每次用最新的課文即時產生，不存檔、不快取，也不記錄學習活動。
+        lesson.MapGet("/levels/{level:int}/note-sheet", (EnglishNewsDbContext db, HttpContext http, int id, int level, CancellationToken ct) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            return LessonLevelReader.ReadAsync(db, id, level, text =>
+            {
+                var pdf = LessonNoteSheet.Render(new NoteSheetContent(text.Lesson.Title, text.Lesson.Date, text.Level, text.WordCount, text.Paragraphs));
+                return Results.File(pdf, "application/pdf", FormattableString.Invariant($"{text.Lesson.Date:yyyy-MM-dd}-{text.Lesson.Slug}-level-{text.Level}.pdf"));
+            }, ct);
         });
 
         // POST /reparse：用保存的原始 HTML 重新解析課文、單字與練習，不連原站（解析器修正後使用）。維護操作，只給管理員。
@@ -120,7 +112,7 @@ public static class LessonEndpoints
         return api;
     }
 
-    private static IResult NotFound() => Results.NotFound(new ApiError("lesson_not_found", "找不到這一課"));
+    internal static IResult NotFound() => Results.NotFound(new ApiError("lesson_not_found", "找不到這一課"));
 
     private static LessonDetailResponse ToDetail(Lesson lesson) => new(
         lesson.Id,

@@ -7,6 +7,7 @@ const paths: Record<string, string> = {
   notes: 'M5 3h11l3 3v15H5V3Zm4 6h6m-6 4h6m-6 4h4',
   menu: 'M4 6h16M4 12h16M4 18h16',
   search: 'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+  download: 'M12 4v11m-5-5 5 5 5-5M5 20h14',
   back: 'm14 5-7 7 7 7M7 12h14',
   settings: 'M4 7h16M4 17h16M8 4v6m8 4v6',
   avatar: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M9 8h.01M15 8h.01',
