@@ -4,6 +4,8 @@ import { ApiError, fetchLessonNoteSheet } from './api'
 /** 觸發下載後保留 blob 網址的時間：手機瀏覽器可能先詢問或開啟預覽才讀取內容，太早釋放會下載失敗。 */
 const BLOB_URL_LIFETIME_MS = 60_000
 
+const generatingText = (level: number) => `難度 ${level} 的課文筆記單產生中`
+
 function saveFile(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
@@ -44,7 +46,7 @@ export function useNoteSheetDownload(lessonId: Ref<number>, level: Ref<number | 
     controller = request
     generatingLevel.value = requested
     failed.value = false
-    announcement.value = `難度 ${requested} 的課文筆記單產生中`
+    announcement.value = generatingText(requested)
     try {
       const { blob, fileName } = await fetchLessonNoteSheet(lessonId.value, requested, request.signal)
       if (request.signal.aborted) return
@@ -68,7 +70,7 @@ export function useNoteSheetDownload(lessonId: Ref<number>, level: Ref<number | 
 
   /** 按鈕的無障礙名稱與滑鼠提示：畫面只有「PDF」「產生中」，這裡說明是哪個難度的課文筆記單。 */
   const label = computed(() =>
-    generatingLevel.value !== null ? `難度 ${generatingLevel.value} 的課文筆記單產生中` : `下載難度 ${level.value} 的課文筆記單（PDF）`,
+    generatingLevel.value !== null ? generatingText(generatingLevel.value) : `下載難度 ${level.value} 的課文筆記單（PDF）`,
   )
 
   return { generating: computed(() => generatingLevel.value !== null), label, failed, announcement, download }
