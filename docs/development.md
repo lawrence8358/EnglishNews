@@ -231,6 +231,8 @@ dotnet run --project src/EnglishNews.Web -- reset-admin-password "新的密碼"
 - 端點：`GET /api/lessons/{id}/levels/{level}/note-sheet`，成員或管理員可用。回傳 `application/pdf` 附件，檔名 `{yyyy-MM-dd}-{slug}-level-{難度}.pdf`，`Cache-Control: no-store`。每次即時產生，不存檔，也不記錄學習活動。
 - 課文與單字標示由 `LessonLevelReader`（`src/EnglishNews.Web/Api/`）讀取，和課文端點共用，所以內容與錯誤代碼一致。
 - 排版在 `LessonNoteSheet`（`src/EnglishNews.Core/NoteSheets/`），使用 QuestPDF（Community 授權，限個人使用；改由公司或組織使用要重新確認資格）。
+- 版面：A4 直式、黑白與灰階。第一頁頁首是難度、課程日期、字數與「姓名」「日期」手寫欄；每頁頁尾是課名、難度與頁碼。課文 12.5pt、行距 1.75 倍，本課單字加點線底線；課文超過一頁時自然換頁，不縮小字級。
+- 手寫筆記區（橫線間距 9mm）接在課文之後：課文結束後該頁還有三分之一頁（99mm）以上就填滿剩餘空間，不足時移到新的一頁並占滿整頁。
 - 字型 Noto Sans TC 與 OFL 授權文字隨程式輸出到 `fonts/`，不使用系統字型，容器不必安裝字型。更換字型時要一併更新授權文字與 ADR-0008 的來源表。
 
 ### 點單字看意思、加入單字卡
