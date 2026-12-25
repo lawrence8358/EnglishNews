@@ -13,6 +13,7 @@ import PracticePanel, { type PracticeKind } from '../components/PracticePanel.vu
 import FilterPill from '../components/FilterPill.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import AppIcon from '../components/AppIcon.vue'
+import { useNoteSheetDownload } from '../noteSheetDownload'
 import { useReadingProgress } from '../readingProgress'
 import {
   ApiError,
@@ -20,7 +21,6 @@ import {
   fetchLesson,
   fetchLessonLevel,
   fetchLessonVocabulary,
-  lessonNoteSheetUrl,
   listLessonFlashcards,
   type LessonDetail,
   type LessonLevel,
@@ -93,6 +93,15 @@ const dateText = computed(() => {
   const [y, m, d] = lesson.value.date.split('-').map(Number)
   return `${y} 年 ${m} 月 ${d} 日`
 })
+
+// ── 課文筆記單下載 ───────────────────────────────────────
+const {
+  generating: noteSheetGenerating,
+  label: noteSheetLabel,
+  failed: noteSheetFailed,
+  announcement: noteSheetAnnouncement,
+  download: downloadNoteSheet,
+} = useNoteSheetDownload(lessonId, level)
 
 // ── 分頁：閱讀與聽力／單字／練習／討論與筆記 ─────────────────
 // 分頁記在網址（?tab=vocabulary、?tab=practice&kind=spelling），重新整理或分享連結都回到同一處；閱讀與聽力是預設，不加參數。
@@ -516,17 +525,24 @@ onBeforeUnmount(() => {
               >{{ n }}</RouterLink>
             </div>
           </nav>
-          <a
-            v-if="activeTab === 'reading' && level !== null"
+          <!-- 其他分頁只隱藏、不移除，保留寬度讓難度切換不移位；visibility: hidden 不能聚焦也不會被讀出。
+               產生中用 aria-disabled 而不是 disabled，鍵盤焦點才不會遺失。 -->
+          <button
+            v-if="level !== null"
+            type="button"
             class="note-sheet"
-            :href="lessonNoteSheetUrl(lesson.id, level)"
-            :aria-label="`下載難度 ${level} 的課文筆記單（PDF）`"
-            download
+            :class="{ 'is-hidden': activeTab !== 'reading' }"
+            :aria-label="noteSheetLabel"
+            :title="noteSheetLabel"
+            :aria-disabled="noteSheetGenerating || undefined"
+            @click="downloadNoteSheet"
           >
-            <AppIcon name="download" :size="18" />
-            PDF
-          </a>
+            <span class="note-sheet-face" :class="{ 'is-hidden': noteSheetGenerating }"><AppIcon name="download" :size="18" />PDF</span>
+            <span class="note-sheet-face" :class="{ 'is-hidden': !noteSheetGenerating }">產生中</span>
+          </button>
         </div>
+        <p v-if="noteSheetFailed && activeTab === 'reading'" class="note-sheet-error" role="alert">PDF 產生失敗，請再試一次</p>
+        <span class="visually-hidden" role="status">{{ noteSheetAnnouncement }}</span>
       </header>
 
       <div class="tabs" role="tablist" aria-label="課程內容">
@@ -806,9 +822,8 @@ onBeforeUnmount(() => {
 }
 
 .note-sheet {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  display: inline-grid;
+  place-items: center;
   min-width: 44px;
   min-height: 44px;
   padding: 0 14px;
@@ -816,13 +831,44 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   background: var(--surface);
   color: var(--primary-ink);
+  font: inherit;
   font-weight: 600;
-  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
   transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }
 
+/* 「PDF」與「產生中」疊在同一格，按鈕寬度固定，狀態改變時不會推動難度切換 */
+.note-sheet-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note-sheet.is-hidden,
+.note-sheet-face.is-hidden {
+  visibility: hidden;
+}
+
+.note-sheet[aria-disabled='true'] {
+  background: var(--primary-light);
+  color: var(--muted);
+  cursor: progress;
+}
+
+/* 獨立一列放在難度切換下方，出現時不會推動上面的難度切換 */
+.note-sheet-error {
+  grid-column: 1 / -1;
+  justify-self: end;
+  color: var(--danger);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
 @media (hover: hover) {
-  .note-sheet:hover {
+  .note-sheet:not([aria-disabled='true']):hover {
     border-color: var(--primary);
   }
 }
@@ -1203,6 +1249,10 @@ onBeforeUnmount(() => {
 @media (max-width: 899px) {
   .lesson-head {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .note-sheet-error {
+    justify-self: start;
   }
 
   .read-layout {

@@ -37,16 +37,21 @@ export function notifyAdminUnauthorized() {
   onAdminUnauthorized?.()
 }
 
-type CallOptions = { body?: unknown; signal?: AbortSignal; handleUnauthorized?: boolean }
+/**
+ * handleUnauthorized：收到 401 時要不要回到登入流程。不指定時只有個人資料與管理端點會；
+ * false 由呼叫端自己處理，true 讓其他端點（例如課程內容）也導向成員選擇。
+ */
+type CallOptions = { body?: unknown; signal?: AbortSignal; handleUnauthorized?: boolean; accept?: string }
 
-export async function call<T>(method: string, url: string, options: CallOptions = {}): Promise<T> {
+/** 送出請求；成功時回傳原始回應，失敗時丟出 ApiError（取消時丟出 AbortError）。 */
+async function send(method: string, url: string, options: CallOptions): Promise<Response> {
   let response: Response
   try {
     response = await fetch(url, {
       method,
       signal: options.signal,
       headers: {
-        Accept: 'application/json',
+        Accept: options.accept ?? 'application/json',
         ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       },
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -56,14 +61,11 @@ export async function call<T>(method: string, url: string, options: CallOptions 
     throw new ApiError(0, 'network', '連不上網站，請確認網站主機已啟動後再試一次。')
   }
 
-  if (response.ok) {
-    return (response.status === 204 ? undefined : await response.json()) as T
-  }
+  if (response.ok) return response
 
-  if (response.status === 401 && options.handleUnauthorized !== false && url.startsWith('/api/me')) {
-    onUnauthorized?.()
-  } else if (response.status === 401 && options.handleUnauthorized !== false && url.startsWith('/api/admin/')) {
-    onAdminUnauthorized?.()
+  if (response.status === 401 && options.handleUnauthorized !== false) {
+    if (url.startsWith('/api/admin/')) onAdminUnauthorized?.()
+    else if (options.handleUnauthorized || url.startsWith('/api/me')) onUnauthorized?.()
   }
   let code = 'http'
   let message = `網站回應異常（${response.status}），請稍後再試。`
@@ -75,6 +77,11 @@ export async function call<T>(method: string, url: string, options: CallOptions 
     // 沒有 JSON 內容時使用預設訊息
   }
   throw new ApiError(response.status, code, message)
+}
+
+export async function call<T>(method: string, url: string, options: CallOptions = {}): Promise<T> {
+  const response = await send(method, url, options)
+  return (response.status === 204 ? undefined : await response.json()) as T
 }
 
 /**
@@ -152,8 +159,32 @@ export const fetchLesson = (id: number, signal?: AbortSignal) => call<LessonDeta
 export const fetchLessonLevel = (id: number, level: number, signal?: AbortSignal) =>
   call<LessonLevel>('GET', `/api/lessons/${id}/levels/${level}`, { signal })
 
-/** 課文筆記單（PDF 附件）的下載網址；檔名由伺服器決定。 */
-export const lessonNoteSheetUrl = (id: number, level: number) => `/api/lessons/${id}/levels/${level}/note-sheet`
+/** 從 Content-Disposition 取出附件檔名：優先用 filename*（UTF-8 編碼），再用 filename；讀不到回 null。 */
+function attachmentFileName(header: string | null): string | null {
+  const encoded = header?.match(/filename\*=UTF-8''([^;]+)/i)?.[1]
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded.trim())
+    } catch {
+      // 編碼不正確時改用 filename
+    }
+  }
+  return header?.match(/filename="?([^";]+)"?/i)?.[1].trim() ?? null
+}
+
+/**
+ * 產生並取得課文筆記單（PDF）；檔名由伺服器決定。
+ * 成員或管理員都能取得，所以 401 代表兩種身分都沒有：導向成員選擇（那裡也有管理員登入的入口）。
+ */
+export async function fetchLessonNoteSheet(id: number, level: number, signal?: AbortSignal) {
+  const response = await send('GET', `/api/lessons/${id}/levels/${level}/note-sheet`, {
+    signal,
+    accept: 'application/pdf',
+    handleUnauthorized: true,
+  })
+  const fileName = attachmentFileName(response.headers.get('Content-Disposition')) ?? `note-sheet-${id}-level-${level}.pdf`
+  return { blob: await response.blob(), fileName }
+}
 
 export type LessonVocabulary = {
   status: 'Pending' | 'Ready' | 'Missing' | 'Failed'
