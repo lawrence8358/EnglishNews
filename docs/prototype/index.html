@@ -64,7 +64,7 @@ input[type=search],input[type=text],select{font:inherit;font-size:16px;padding:9
 .lv button+button{border-left:2px solid var(--ink)}
 .lv button.on{background:var(--red);color:#fff}
 .lvrow{display:flex;gap:10px}
-.notesheet:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700}
+.notesheet{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700}
 .tabs{display:flex;gap:0;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:4px}
 .tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:12px 14px;min-height:44px;color:var(--mute);white-space:nowrap;flex:none}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--red);font-weight:700}
@@ -441,7 +441,7 @@ function pop(h){const p=$('#pop');p.innerHTML=h;p.classList.add('on');clearTimeo
 $$('#tabs button').forEach(b=>b.onclick=()=>{
  $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  $$('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+b.dataset.p));
- $('#notesheet').hidden=!['read','listen'].includes(b.dataset.p);
+ $('#notesheet').style.visibility=['read','listen'].includes(b.dataset.p)?'':'hidden';
 });
 $$('.speeds .chip,#gsub .chip,#p-spell .row:first-child .chip,#p-words .row .chip').forEach(b=>b.onclick=()=>{[...b.parentElement.children].forEach(x=>x.classList&&x.classList.remove('on'));b.classList.add('on')});
 

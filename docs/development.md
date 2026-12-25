@@ -229,6 +229,8 @@ dotnet run --project src/EnglishNews.Web -- reset-admin-password "新的密碼"
 「閱讀與聽力」分頁的難度切換右方有「PDF」按鈕，下載目前難度的課文筆記單（用語見 [`GLOSSARY.md`](../GLOSSARY.md)，決定與取捨見 [ADR-0008](adr/0008-後端產生課文筆記單.md)）。不提供原站的 PDF。
 
 - 端點：`GET /api/lessons/{id}/levels/{level}/note-sheet`，成員或管理員可用。回傳 `application/pdf` 附件，檔名 `{yyyy-MM-dd}-{slug}-level-{難度}.pdf`，`Cache-Control: no-store`。每次即時產生，不存檔，也不記錄學習活動。
+- 前端以 fetch 取得 PDF 再存檔（`web/src/noteSheetDownload.ts`），檔名取自 `Content-Disposition`。產生期間按鈕顯示「產生中」且不能重複按，難度以按下當時為準；失敗時在按鈕下方顯示訊息；401 導向成員選擇；換課或離開課程頁就取消。
+- 其他分頁只隱藏按鈕並保留它的寬度，難度切換才不會移位。
 - 課文與單字標示由 `LessonLevelReader`（`src/EnglishNews.Web/Api/`）讀取，和課文端點共用，所以內容與錯誤代碼一致。
 - 排版在 `LessonNoteSheet`（`src/EnglishNews.Core/NoteSheets/`），使用 QuestPDF（Community 授權，限個人使用；改由公司或組織使用要重新確認資格）。
 - 字型 Noto Sans TC 與 OFL 授權文字隨程式輸出到 `fonts/`，不使用系統字型，容器不必安裝字型。更換字型時要一併更新授權文字與 ADR-0008 的來源表。
