@@ -494,7 +494,7 @@ main 設定 `trigger.batch: true`：建置期間的新提交會合併成下一�
 
 1. **.NET**：依 `global.json` 安裝 SDK、Release 建置、檢查 migration、跑全部 .NET 測試。
 2. **前端**：安裝 Node.js 24、`npm ci`、型別檢查與建置（發布檔需要建好的前端）。**impeccable detect 與 Playwright E2E 不在 pipeline 跑**（太花時間），由開發者在本機以 `-Job Full` 或 `-Job E2E` 執行。
-3. **發布步驟**：main 的 IndividualCI／BatchedCI 全部檢查成功後，執行 `ci.ps1 -Job Publish`，以 `dotnet publish --no-build --no-restore` 沿用已完成的 Release 建置與前端，確認含 `EnglishNews.Web.dll` 與 `wwwroot/index.html`，再以既有 `PublishBuildArtifacts@1` 上傳 `englishnews-site`。artifact 名稱、類型與根目錄結構不變，Release 設定不需調整。CI 不建 Docker 映像，CD 只複製發布檔並使用 VPS 上由主人維護的 compose 啟動容器。部署步驟見 [VPS 部署說明](../deploy/vps/README.md)。
+3. **發布步驟**：main 的 IndividualCI／BatchedCI 全部檢查成功後，執行 `ci.ps1 -Job Publish`，以 `dotnet publish --no-build --no-restore` 沿用已完成的 Release 建置與前端，只保留 Linux x64 與 ARM64 的原生程式庫（見 ADR-0008），確認含 `EnglishNews.Web.dll`、`wwwroot/index.html` 與這兩種平台的程式庫，再以既有 `PublishBuildArtifacts@1` 上傳 `englishnews-site`。artifact 名稱、類型與根目錄結構不變，Release 設定不需調整。CI 不建 Docker 映像，CD 只複製發布檔並使用 VPS 上由主人維護的 compose 啟動容器。部署步驟見 [VPS 部署說明](../deploy/vps/README.md)。
 
 本機可在一鍵檢查成功後執行 `pwsh -NoProfile -File ./scripts/ci.ps1 -Job Publish`，驗證部署檔；預設目錄為 `TestResults/site-publish/`，可用 `-PublishDirectory <目錄>` 指定。單獨發布不重新建置，需先完成前述 Release 與前端建置。
 

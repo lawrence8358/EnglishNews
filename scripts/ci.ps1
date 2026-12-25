@@ -205,6 +205,15 @@ try {
     if ($Job -eq 'Publish') {
         # main 在同一個 agent 完成全部檢查後才執行；PR 只跑檢查，不發布。
         Invoke-Check dotnet @('publish', 'src/EnglishNews.Web', '-c', 'Release', '--no-build', '--no-restore', '-o', $PublishDirectory, '-p:SkipFrontendBuild=true', '-p:UseAppHost=false')
+        # 部署環境是 Linux 容器：只留 Linux（glibc）的 x64 與 ARM64 原生程式庫，其他平台的用不到，刪掉以縮小發布檔。
+        $runtimesDir = Join-Path $PublishDirectory 'runtimes'
+        $keptRuntimes = 'linux-x64', 'linux-arm64'
+        if (Test-Path $runtimesDir) {
+            Get-ChildItem $runtimesDir -Directory | Where-Object Name -NotIn (@('linux', 'unix') + $keptRuntimes) | Remove-Item -Recurse -Force
+        }
+        foreach ($runtime in $keptRuntimes) {
+            if (-not (Test-Path (Join-Path $runtimesDir "$runtime/native") -PathType Container)) { throw "發布檔缺少 $runtime 的原生程式庫。" }
+        }
         foreach ($required in 'EnglishNews.Web.dll', 'wwwroot/index.html') {
             if (-not (Test-Path (Join-Path $PublishDirectory $required) -PathType Leaf)) {
                 throw "發布檔缺少 $required。"
