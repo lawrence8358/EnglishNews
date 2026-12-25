@@ -65,6 +65,7 @@ public sealed class RouteAuthorizationTests : IDisposable
         ["GET /api/lessons/{id:int}/vocabulary"] = Access.MemberOrAdmin,
         ["GET /api/lessons/{id:int}"] = Access.MemberOrAdmin,
         ["GET /api/lessons/{id:int}/levels/{level:int}"] = Access.MemberOrAdmin,
+        ["GET /api/lessons/{id:int}/levels/{level:int}/note-sheet"] = Access.MemberOrAdmin,
         ["GET /api/lessons/{id:int}/audio"] = Access.MemberOrAdmin,
         ["GET /api/lessons/{id:int}/sentences"] = Access.MemberOrAdmin,
         ["GET /api/lessons/{id:int}/audio/{kind}"] = Access.MemberOrAdmin,

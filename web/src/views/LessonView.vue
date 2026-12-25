@@ -20,6 +20,7 @@ import {
   fetchLesson,
   fetchLessonLevel,
   fetchLessonVocabulary,
+  lessonNoteSheetUrl,
   listLessonFlashcards,
   type LessonDetail,
   type LessonLevel,
@@ -501,19 +502,31 @@ onBeforeUnmount(() => {
           </p>
           <h1>{{ lesson.title }}</h1>
         </div>
-        <nav v-if="lesson.contentStatus === 'Ready'" class="levels" aria-labelledby="levels-label">
-          <span id="levels-label" class="levels-label">難度</span>
-          <div class="level-switch">
-            <RouterLink
-              v-for="n in lesson.levels"
-              :key="n"
-              :to="{ name: 'lesson-level', params: { id: lesson.id, level: n }, query: route.query }"
-              :aria-current="n === level ? 'page' : undefined"
-              :aria-label="`難度 ${n}`"
-              replace
-            >{{ n }}</RouterLink>
-          </div>
-        </nav>
+        <div v-if="lesson.contentStatus === 'Ready'" class="level-tools">
+          <nav class="levels" aria-labelledby="levels-label">
+            <span id="levels-label" class="levels-label">難度</span>
+            <div class="level-switch">
+              <RouterLink
+                v-for="n in lesson.levels"
+                :key="n"
+                :to="{ name: 'lesson-level', params: { id: lesson.id, level: n }, query: route.query }"
+                :aria-current="n === level ? 'page' : undefined"
+                :aria-label="`難度 ${n}`"
+                replace
+              >{{ n }}</RouterLink>
+            </div>
+          </nav>
+          <a
+            v-if="activeTab === 'reading' && level !== null"
+            class="note-sheet"
+            :href="lessonNoteSheetUrl(lesson.id, level)"
+            :aria-label="`下載難度 ${level} 的課文筆記單（PDF）`"
+            download
+          >
+            <AppIcon name="download" :size="18" />
+            PDF
+          </a>
+        </div>
       </header>
 
       <div class="tabs" role="tablist" aria-label="課程內容">
@@ -701,7 +714,7 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 標頭：標籤、日期、字數、標題；右側是難度切換 */
+/* 標頭：標籤、日期、字數、標題；右側是難度切換與課文筆記單下載 */
 .lesson-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -732,6 +745,13 @@ onBeforeUnmount(() => {
   font-size: var(--text-title);
   line-height: 1.3;
   text-wrap: balance;
+}
+
+/* 難度切換與課文筆記單下載同一列、等高；只有文字放大到放不下時才換行 */
+.level-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .levels {
@@ -781,6 +801,37 @@ onBeforeUnmount(() => {
 }
 
 .level-switch a:focus-visible {
+  outline: 2px solid var(--primary-ink);
+  outline-offset: 2px;
+}
+
+.note-sheet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--primary-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+@media (hover: hover) {
+  .note-sheet:hover {
+    border-color: var(--primary);
+  }
+}
+
+.note-sheet:active {
+  background: var(--primary-light);
+}
+
+.note-sheet:focus-visible {
   outline: 2px solid var(--primary-ink);
   outline-offset: 2px;
 }
@@ -1212,10 +1263,31 @@ onBeforeUnmount(() => {
   }
 }
 
+/* 最窄的手機：「難度」只留給螢幕閱讀器，讓難度鍵維持 44px 且與 PDF 同列 */
+@media (max-width: 379px) {
+  .level-tools {
+    gap: 6px;
+  }
+
+  .levels-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .note-sheet {
+    padding: 0 8px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sentence,
   .tabs button,
-  .level-switch a {
+  .level-switch a,
+  .note-sheet {
     transition: none;
   }
 }

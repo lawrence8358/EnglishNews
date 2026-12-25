@@ -6,6 +6,9 @@ namespace EnglishNews.Core.Parsing;
 /// <param name="Word">對應的單字表條目（與單字表的 <c>Word</c> 相同），前端用它查意思、加入單字卡。</param>
 public sealed record VocabularyMark(int Start, int End, string Word);
 
+/// <summary>課文的一個句子，與其中標出的本課單字；沒有單字資料時 <see cref="Marks"/> 是空的。</summary>
+public sealed record MarkedSentence(string Text, IReadOnlyList<VocabularyMark> Marks);
+
 /// <summary>
 /// 在課文句子裡找出本課單字表的字（含常見詞形變化）。只比對單字表給的字，不接外部字典，也不做真正的詞性分析，
 /// 所以規則刻意簡單、可預期：

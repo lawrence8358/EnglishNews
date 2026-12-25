@@ -15,6 +15,7 @@
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
     <PackageVersion Include="PdfPig" Version="0.1.16" />
+    <PackageVersion Include="QuestPDF" Version="2026.9.2" />
     <PackageVersion Include="Quartz" Version="3.22.14" />
   </ItemGroup>
 </Project>

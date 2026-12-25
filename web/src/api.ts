@@ -152,6 +152,9 @@ export const fetchLesson = (id: number, signal?: AbortSignal) => call<LessonDeta
 export const fetchLessonLevel = (id: number, level: number, signal?: AbortSignal) =>
   call<LessonLevel>('GET', `/api/lessons/${id}/levels/${level}`, { signal })
 
+/** 課文筆記單（PDF 附件）的下載網址；檔名由伺服器決定。 */
+export const lessonNoteSheetUrl = (id: number, level: number) => `/api/lessons/${id}/levels/${level}/note-sheet`
+
 export type LessonVocabulary = {
   status: 'Pending' | 'Ready' | 'Missing' | 'Failed'
   error: string | null

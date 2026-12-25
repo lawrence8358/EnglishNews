@@ -10,5 +10,10 @@
     <PackageReference Include="Microsoft.Extensions.Identity.Core" />
     <PackageReference Include="AngleSharp" />
     <PackageReference Include="PdfPig" />
+    <PackageReference Include="QuestPDF" />
+  </ItemGroup>
+  <!-- 課文筆記單的字型與授權文字：隨程式輸出到 fonts/，不依賴系統字型（來源見 docs/adr/0008） -->
+  <ItemGroup>
+    <None Include="NoteSheets\fonts\*" Link="fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

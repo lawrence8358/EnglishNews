@@ -30,7 +30,7 @@
 | StatCard | `label="完成課程" :value="數字"`；`#icon` slot 放 AppIcon |
 | SearchBar | `v-model="字串" @search="提交"`；`label` 指定可及名稱，`placeholder` 可覆寫 |
 | PageHeader | `title`、`description`、`illustration="/images/a03-header-lessons.webp"`；slot 支援含插值說明 |
-| AppIcon | `name="book"`（另支援 `review`、`stats`、`notes`、`menu`、`search`、`back`、`settings`、`avatar`、`members`），可指定 size |
+| AppIcon | `name="book"`（另支援 `review`、`stats`、`notes`、`menu`、`search`、`back`、`download`、`settings`、`avatar`、`members`），可指定 size |
 | ThemeSelect | 跟隨系統／淺色／深色三選一；使用 englishnews-theme localStorage，受限時仍能本次切換 |
 
 既有 `.btn`、`.btn-ghost`、`.input`、`.tag-easier`、`.tag-harder` 沿用上述 token；#71–#74 可以逐頁採用元件，不必同時改資料或內部排版。
